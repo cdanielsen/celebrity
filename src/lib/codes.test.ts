@@ -45,9 +45,9 @@ describe('names code', () => {
     expect(parseEntry(code)).toEqual({ gameId: 'abc123', player: 'Zoë', names: five })
   })
 
-  it('stays small enough for an easy-to-scan QR with 10 long names', () => {
-    const names = Array.from({ length: 10 }, (_, i) => `Someone With A Long Name ${i}`)
-    expect(encodeEntry({ gameId: 'abc123', player: 'Bartholomew', names }).length).toBeLessThan(500)
+  it('stays small enough for an easy-to-scan QR with 10 names at the length limit', () => {
+    const names = Array.from({ length: 10 }, (_, i) => `Longest Name Here ${i}0`.slice(0, 20))
+    expect(encodeEntry({ gameId: 'abc123', player: 'Bartholomew Fitzwill', names }).length).toBeLessThan(400)
   })
 
   it('adds a scanned player’s names to the host game', () => {

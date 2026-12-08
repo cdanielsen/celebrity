@@ -118,15 +118,15 @@ describe('setup', () => {
       expect(playerNameProblem(bad), bad).toMatch(/Use letters/)
   })
 
-  it('limits team names to 20 characters and bowl names to 40', () => {
+  it('limits team names and bowl names to 20 characters', () => {
     const s = newGame([
       { name: 'The Unbelievable Dream Team', players: ['Ann', 'Bo'] },
       { name: 'Blue', players: ['Cy', 'Di'] },
     ])
     expect(setupProblems(s)).toEqual(['Keep team names to 20 characters.'])
     const e = entry()
-    expect(() => setPlayerNames(e, 'Ann', ['x'.repeat(41), 'Cher'])).toThrow(/40 characters/)
-    expect(setPlayerNames(e, 'Ann', ['x'.repeat(40), 'AC/DC']).slips).toHaveLength(2)
+    expect(() => setPlayerNames(e, 'Ann', ['Arnold Schwarzenegger', 'Cher'])).toThrow(/20 characters/)
+    expect(setPlayerNames(e, 'Ann', ['Ruth Bader Ginsburg', 'AC/DC']).slips).toHaveLength(2)
   })
 
   it('flags bad player names in setup', () => {

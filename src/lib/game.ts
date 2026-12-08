@@ -144,7 +144,7 @@ export const normalize = (text: string) =>
 export const MAX_PLAYER_NAME = 20
 export const MAX_TEAM_NAME = 20
 /** Longest name a player can put in the bowl. Length only: "AC/DC" and "P!nk" are fine. */
-export const MAX_SLIP_NAME = 40
+export const MAX_SLIP_NAME = 20
 // Letters from any language (with their accents), digits, and the punctuation real
 // names use. Must start with a letter or digit. Blocks emoji and symbols.
 const PLAYER_NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '’.-]*$/u
