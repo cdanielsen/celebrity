@@ -45,6 +45,20 @@ describe('names code', () => {
     expect(parseEntry(code)).toEqual({ gameId: 'abc123', player: 'Zoë', names: five })
   })
 
+  it('reads codes pasted in lower case, and the older base64 format', () => {
+    const code = encodeEntry({ gameId: 'abc123', player: 'Zoë', names: five })
+    expect(parseEntry(code.toLowerCase())).toEqual({ gameId: 'abc123', player: 'Zoë', names: five })
+    const bytes = new TextEncoder().encode(JSON.stringify({ g: 'abc123', p: 'Ann', n: five }))
+    const v1 = 'CELEB1:' + btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_')
+    expect(parseEntry(v1)).toEqual({ gameId: 'abc123', player: 'Ann', names: five })
+    expect(parseEntry('CELEB2:not!base32')).toBeNull()
+  })
+
+  it('uses only QR alphanumeric characters, for a compact code', () => {
+    const code = encodeEntry({ gameId: 'abc123', player: 'Zoë', names: five })
+    expect(code).toMatch(/^[0-9A-Z $%*+\-./:]+$/)
+  })
+
   it('stays small enough for an easy-to-scan QR with 10 names at the length limit', () => {
     const names = Array.from({ length: 10 }, (_, i) => `Longest Name Here ${i}0`.slice(0, 20))
     expect(encodeEntry({ gameId: 'abc123', player: 'Bartholomew Fitzwill', names }).length).toBeLessThan(400)

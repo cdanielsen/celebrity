@@ -2,8 +2,9 @@
   import { renderSVG } from 'uqr'
 
   let { value, label }: { value: string; label: string } = $props()
-  // Medium error correction: robust when scanned off a bright phone screen, still compact.
-  const svg = $derived(renderSVG(value, { ecc: 'M', border: 2, whiteColor: '#fff6dc', blackColor: '#120c2c' }))
+  // Low error correction: it exists to survive smudges and damage, which a phone screen
+  // doesn't have, and dropping it makes the code noticeably less dense and easier to scan.
+  const svg = $derived(renderSVG(value, { ecc: 'L', border: 2, whiteColor: '#fff6dc', blackColor: '#120c2c' }))
 </script>
 
 <div class="qr" role="img" aria-label={label}>{@html svg}</div>
