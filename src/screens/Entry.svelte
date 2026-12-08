@@ -31,19 +31,22 @@
   function add(e: SubmitEvent) {
     e.preventDefault()
     const v = draft.trim().replace(/\s+/g, ' ')
-    if (!v || problem) return
+    if (!v || problem || full) return
     names.push(v)
     draft = ''
     input?.focus()
   }
 
+  const target = $derived(s.settings.namesPerPlayer)
+  const full = $derived(names.length >= target)
+
   function done() {
-    if (!names.length) return
+    if (names.length !== target) return
     game.apply((st) => G.submitNames(st, names, Math.random))
   }
 </script>
 
-<p class="eyebrow clear-menu">Filling the bowl · {s.entryIndex + 1} of {order.length} · {s.slips.length} names so far</p>
+<p class="eyebrow clear-menu">Filling the bowl · {s.entryIndex + 1} of {order.length}</p>
 <div class="progress" aria-hidden="true">
   <div style="width: {(s.entryIndex / order.length) * 100}%"></div>
 </div>
@@ -60,27 +63,30 @@
     <button onclick={() => (revealed = true)}>I'm {player}</button>
   </div>
 {:else}
-  <h2>{player}, fill the bowl</h2>
+  <h2>{player}, add {target} names</h2>
   <p class="muted">
-    Add as many names as you can think of: famous people, fictional characters, or anyone everyone
-    here will know. Keep it secret!
+    Famous people, fictional characters, or anyone everyone here will know. Keep it secret!
   </p>
 
-  <form class="add" onsubmit={add} autocomplete="off">
-    <input
-      bind:this={input}
-      bind:value={draft}
-      placeholder="Add a name"
-      aria-label="Add a name"
-      aria-invalid={!!problem}
-      autocapitalize="words"
-      autocorrect="off"
-      spellcheck="false"
-      enterkeyhint="enter"
-    />
-    <button type="submit" class="ghost" disabled={!draft.trim() || !!problem}>Add</button>
-  </form>
-  {#if problem}<p class="warn">{problem}</p>{/if}
+  <p class="count" aria-live="polite"><strong>{names.length}</strong> of {target}</p>
+
+  {#if !full}
+    <form class="add" onsubmit={add} autocomplete="off">
+      <input
+        bind:this={input}
+        bind:value={draft}
+        placeholder="Add a name"
+        aria-label="Add a name"
+        aria-invalid={!!problem}
+        autocapitalize="words"
+        autocorrect="off"
+        spellcheck="false"
+        enterkeyhint="enter"
+      />
+      <button type="submit" class="ghost" disabled={!draft.trim() || !!problem}>Add</button>
+    </form>
+    {#if problem}<p class="warn">{problem}</p>{/if}
+  {/if}
 
   {#if names.length}
     <ul class="names">
@@ -95,8 +101,8 @@
 
   <div class="spacer"></div>
   <div class="actions">
-    <button disabled={!names.length} onclick={done}>
-      {names.length ? `Put ${names.length} ${names.length === 1 ? 'name' : 'names'} in the bowl` : 'Add at least one name'}
+    <button disabled={!full} onclick={done}>
+      {full ? 'Into the bowl' : `${target - names.length} more to go`}
     </button>
   </div>
 {/if}
@@ -126,6 +132,14 @@
   }
   h2 {
     margin: 0 0 4px;
+  }
+  .count {
+    margin: 12px 0 0;
+    color: var(--muted);
+  }
+  .count strong {
+    color: var(--text);
+    font-size: 1.2rem;
   }
   .add {
     display: flex;

@@ -89,6 +89,17 @@
 
 <section class="card settings">
   <label>
+    <span>Names per player</span>
+    <select
+      value={s.settings.namesPerPlayer}
+      onchange={(e) => edit((st) => (st.settings.namesPerPlayer = Number(e.currentTarget.value)))}
+    >
+      {#each G.NAMES_PER_PLAYER as n}
+        <option value={n}>{n}</option>
+      {/each}
+    </select>
+  </label>
+  <label>
     <span>Turn length</span>
     <select
       value={s.settings.turnSeconds}

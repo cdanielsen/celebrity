@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   type GameState,
   MAX_TEAMS,
+  NAMES_PER_PLAYER,
+  TURN_SECONDS,
   canUndo,
   currentGiver,
   finishSummary,
@@ -30,13 +32,13 @@ import {
 const first = () => 0
 
 function setup(namesPerPlayer = 2): GameState {
-  // Players may enter any number of names; these tests give each player two.
+  // Setup offers 5–10 names each; the engine accepts any count, so tests use two to stay small.
   let s = newGame(
     [
       { name: 'Red', players: ['Ann', 'Bo'] },
       { name: 'Blue', players: ['Cy', 'Di'] },
     ],
-    { turnSeconds: 60 },
+    { namesPerPlayer, turnSeconds: 60 },
   )
   s = startEntry(s)
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
@@ -70,22 +72,18 @@ describe('setup', () => {
     expect(s.slips[0]).toMatchObject({ text: 'A', author: 'Ann' })
   })
 
-  it('accepts any number of names, but at least one', () => {
+  it('requires the configured number of different names', () => {
     const s = startEntry(setup())
-    expect(() => submitNames(s, ['', '  '], first)).toThrow()
-    const one = submitNames(s, ['Solo'], first)
-    expect(one.slips).toHaveLength(1)
-    const many = submitNames(s, ['A', 'B', 'C', 'D', 'E', 'F'], first)
-    expect(many.slips).toHaveLength(6)
+    expect(() => submitNames(s, ['only one'], first)).toThrow()
+    expect(() => submitNames(s, ['Cher', ' cher '], first)).toThrow()
+    expect(submitNames(s, ['Cher', 'Prince'], first).slips).toHaveLength(2)
   })
 
-  it('drops repeats within one player\'s names', () => {
-    const s = submitNames(startEntry(setup()), ['Cher', ' cher ', 'Prince'], first)
-    expect(s.slips.map((x) => x.text)).toEqual(['Cher', 'Prince'])
-  })
-
-  it('allows at most three teams', () => {
+  it('offers 2–3 teams, 5–10 names each and 1–3 minute turns', () => {
     expect(MAX_TEAMS).toBe(3)
+    expect([NAMES_PER_PLAYER[0], NAMES_PER_PLAYER.at(-1)]).toEqual([5, 10])
+    expect([TURN_SECONDS[0], TURN_SECONDS.at(-1)]).toEqual([60, 180])
+    expect(newGame().settings).toEqual({ namesPerPlayer: 5, turnSeconds: 60 })
   })
 
   it('detects duplicates case-insensitively, ignoring your own entries', () => {
