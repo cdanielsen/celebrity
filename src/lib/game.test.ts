@@ -10,6 +10,7 @@ import {
   gotIt,
   leaders,
   newGame,
+  playerNameProblem,
   pause,
   rematch,
   restore,
@@ -105,6 +106,24 @@ describe('setup', () => {
     let s = setPlayerNames(entry(), 'Ann', ['Cher', 'Prince'])
     s = setPlayerNames(s, 'Cy', ['cher', 'Madonna'])
     expect(s.slips).toHaveLength(4)
+  })
+
+  it('allows real names but not emoji, symbols or very long names', () => {
+    for (const ok of ['Ann', 'Zoë', 'José', 'Mary-Kate', "O'Brien", 'O’Brien', 'Ana María', 'J.R.', 'Player 2', '李雷', 'Łukasz'])
+      expect(playerNameProblem(ok), ok).toBeNull()
+    expect(playerNameProblem('A'.repeat(20))).toBeNull()
+    expect(playerNameProblem('A'.repeat(21))).toMatch(/20 characters/)
+    expect(playerNameProblem('   ')).toMatch(/Enter a name/)
+    for (const bad of ['Ann 🎉', '<b>Bo</b>', 'Cy!', '---', "'Di", 'a@b'])
+      expect(playerNameProblem(bad), bad).toMatch(/Use letters/)
+  })
+
+  it('flags bad player names in setup', () => {
+    const s = newGame([
+      { name: 'Red', players: ['Ann', 'Bo 🎉'] },
+      { name: 'Blue', players: ['Cy', 'Di'] },
+    ])
+    expect(setupProblems(s)).toEqual(['Fix this name: Bo 🎉.'])
   })
 
   it('offers 2–3 teams, 5–10 names each and 1–3 minute turns', () => {

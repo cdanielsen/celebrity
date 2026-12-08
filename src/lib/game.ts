@@ -141,6 +141,22 @@ export const normalize = (text: string) =>
 
 // ---------------------------------------------------------------- setup ----
 
+export const MAX_PLAYER_NAME = 20
+// Letters from any language (with their accents), digits, and the punctuation real
+// names use. Must start with a letter or digit. Blocks emoji and symbols.
+const PLAYER_NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '’.-]*$/u
+
+export const cleanPlayerName = (name: string) => name.trim().replace(/\s+/g, ' ')
+
+/** Why a player name isn't allowed, or null if it's fine. */
+export function playerNameProblem(name: string): string | null {
+  const n = cleanPlayerName(name)
+  if (!n) return 'Enter a name.'
+  if ([...n].length > MAX_PLAYER_NAME) return `Keep names to ${MAX_PLAYER_NAME} characters.`
+  if (!PLAYER_NAME.test(n)) return 'Use letters, numbers, spaces, hyphens, apostrophes or periods.'
+  return null
+}
+
 export function setupProblems(s: GameState): string[] {
   const problems: string[] = []
   if (s.teams.length < MIN_TEAMS) problems.push(`Need at least ${MIN_TEAMS} teams.`)
@@ -151,6 +167,8 @@ export function setupProblems(s: GameState): string[] {
   })
   const all = s.teams.flatMap((t) => t.players.map(normalize))
   if (new Set(all).size !== all.length) problems.push('Player names must be unique.')
+  const bad = s.teams.flatMap((t) => t.players).filter((p) => playerNameProblem(p))
+  if (bad.length) problems.push(`Fix ${bad.length === 1 ? 'this name' : 'these names'}: ${bad.join(', ')}.`)
   return problems
 }
 

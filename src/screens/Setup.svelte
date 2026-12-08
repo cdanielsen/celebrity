@@ -15,9 +15,18 @@
     })
   }
 
+  /** Inline problem for each team's "Add a player" box, shown once they type. */
+  const draftProblem = (team: number) => {
+    const d = drafts[team] ?? ''
+    if (!d.trim()) return ''
+    const name = G.cleanPlayerName(d)
+    const taken = s.teams.some((t) => t.players.some((p) => G.normalize(p) === G.normalize(name)))
+    return G.playerNameProblem(name) ?? (taken ? `${name} is already playing.` : '')
+  }
+
   function addPlayer(team: number) {
-    const name = (drafts[team] ?? '').trim()
-    if (!name) return
+    const name = G.cleanPlayerName(drafts[team] ?? '')
+    if (!name || draftProblem(team)) return
     edit((st) => st.teams[team].players.push(name))
     drafts[team] = ''
   }
@@ -77,9 +86,19 @@
         addPlayer(t)
       }}
     >
-      <input placeholder="Add a player" aria-label="Add a player to {team.name}" bind:value={drafts[t]} enterkeyhint="done" autocapitalize="words" />
-      <button type="submit" class="ghost" disabled={!drafts[t]?.trim()}>Add</button>
+      <input
+        placeholder="Add a player"
+        aria-label="Add a player to {team.name}"
+        aria-invalid={!!draftProblem(t)}
+        aria-describedby="player-problem-{t}"
+        bind:value={drafts[t]}
+        maxlength={G.MAX_PLAYER_NAME}
+        enterkeyhint="done"
+        autocapitalize="words"
+      />
+      <button type="submit" class="ghost" disabled={!drafts[t]?.trim() || !!draftProblem(t)}>Add</button>
     </form>
+    <p class="warn" id="player-problem-{t}" aria-live="polite">{draftProblem(t)}</p>
   </section>
 {/each}
 
@@ -188,6 +207,17 @@
   .add button {
     flex: none;
     font-size: 1.3rem;
+  }
+  .warn {
+    color: var(--pink);
+    font-size: 0.88rem;
+    margin: 6px 0 0 18px;
+  }
+  .warn:empty {
+    display: none;
+  }
+  input[aria-invalid='true'] {
+    border-color: var(--pink);
   }
   .add-team {
     margin-top: 16px;
