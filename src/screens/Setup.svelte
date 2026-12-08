@@ -15,9 +15,18 @@
     })
   }
 
+  /** Inline problem for each team's "Add a player" box, shown once they type. */
+  const draftProblem = (team: number) => {
+    const d = drafts[team] ?? ''
+    if (!d.trim()) return ''
+    const name = G.cleanPlayerName(d)
+    const taken = s.teams.some((t) => t.players.some((p) => G.normalize(p) === G.normalize(name)))
+    return G.playerNameProblem(name) ?? (taken ? `${name} is already playing.` : '')
+  }
+
   function addPlayer(team: number) {
-    const name = (drafts[team] ?? '').trim()
-    if (!name) return
+    const name = G.cleanPlayerName(drafts[team] ?? '')
+    if (!name || draftProblem(team)) return
     edit((st) => st.teams[team].players.push(name))
     drafts[team] = ''
   }
@@ -51,6 +60,7 @@
       <input
         class="team-name"
         aria-label="Team name"
+        maxlength={G.MAX_TEAM_NAME}
         value={team.name}
         onchange={(e) => edit((st) => (st.teams[t].name = e.currentTarget.value))}
       />
@@ -77,9 +87,19 @@
         addPlayer(t)
       }}
     >
-      <input placeholder="Add a player" aria-label="Add a player to {team.name}" bind:value={drafts[t]} enterkeyhint="done" autocapitalize="words" />
-      <button type="submit" class="ghost" disabled={!drafts[t]?.trim()}>Add</button>
+      <input
+        placeholder="Add a player"
+        aria-label="Add a player to {team.name}"
+        aria-invalid={!!draftProblem(t)}
+        aria-describedby="player-problem-{t}"
+        bind:value={drafts[t]}
+        maxlength={G.MAX_PLAYER_NAME}
+        enterkeyhint="done"
+        autocapitalize="words"
+      />
+      <button type="submit" class="ghost" disabled={!drafts[t]?.trim() || !!draftProblem(t)}>Add</button>
     </form>
+    <p class="warn" id="player-problem-{t}" aria-live="polite">{draftProblem(t)}</p>
   </section>
 {/each}
 
@@ -131,11 +151,11 @@
   }
   .top h1 {
     margin: 0;
-    font-size: 1.6rem;
+    font-size: 2.6rem;
   }
   .team {
     margin-top: 16px;
-    border-top: 6px solid var(--team);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--team) 60%, transparent);
   }
   .team-head {
     display: flex;
@@ -143,10 +163,16 @@
     align-items: center;
   }
   .team-name {
-    font-weight: 800;
-    font-size: 1.2rem;
+    font-family: var(--display);
+    font-size: 2rem;
+    letter-spacing: 0.04em;
+    color: var(--team);
     background: transparent;
-    padding-left: 4px;
+    border-color: transparent;
+    padding: 4px 4px 0;
+  }
+  .team-name:focus {
+    border-color: var(--line);
   }
   .players {
     list-style: none;
@@ -159,6 +185,7 @@
   .players li {
     display: flex;
     align-items: center;
+    font-weight: 600;
     background: var(--surface-2);
     border-radius: 999px;
     padding-left: 14px;
@@ -168,7 +195,9 @@
     width: 40px;
     padding: 0;
     background: none;
+    box-shadow: none;
     color: var(--muted);
+    font-family: var(--body);
     font-size: 1.3rem;
   }
   .add {
@@ -178,6 +207,18 @@
   }
   .add button {
     flex: none;
+    font-size: 1.3rem;
+  }
+  .warn {
+    color: var(--pink);
+    font-size: 0.88rem;
+    margin: 6px 0 0 18px;
+  }
+  .warn:empty {
+    display: none;
+  }
+  input[aria-invalid='true'] {
+    border-color: var(--pink);
   }
   .add-team {
     margin-top: 16px;
@@ -195,7 +236,7 @@
     font-weight: 600;
   }
   label select {
-    width: 120px;
+    width: 130px;
   }
   .problems {
     margin: 0;

@@ -33,25 +33,33 @@
 <style>
   .team {
     color: var(--team);
-    font-weight: 800;
-    font-size: 1.2rem;
-    text-transform: uppercase;
+    font-family: var(--display);
+    font-size: 2rem;
     letter-spacing: 0.08em;
-    margin: 0 0 16px;
+    margin: 0 0 12px;
   }
   h1 {
-    font-size: 3.2rem;
-    margin: 4px 0 10px;
+    font-size: 5rem;
+    margin: 4px 0 12px;
     word-break: break-word;
   }
   .time {
-    font-size: 1.2rem;
-    margin-top: 20px;
+    font-size: 1.1rem;
+    margin-top: 24px;
+  }
+  .time strong {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 2.4rem;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+    vertical-align: -0.12em;
   }
   .go {
     background: var(--team);
-    color: #120c18;
-    min-height: 64px;
-    font-size: 1.3rem;
+    color: var(--midnight);
+    box-shadow: 0 0 30px color-mix(in srgb, var(--team) 50%, transparent);
+    min-height: 72px;
+    font-size: 2rem;
   }
 </style>

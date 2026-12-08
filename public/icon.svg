@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#17121f"/>
+  <rect width="512" height="512" fill="#120c2c"/>
   <g transform="rotate(-8 256 230)">
-    <rect x="150" y="96" width="150" height="190" rx="14" fill="#3fa7ff"/>
+    <rect x="150" y="96" width="150" height="190" rx="18" fill="#3fe0e8"/>
   </g>
   <g transform="rotate(10 256 230)">
-    <rect x="226" y="86" width="150" height="190" rx="14" fill="#ff5d73"/>
+    <rect x="226" y="86" width="150" height="190" rx="18" fill="#ff4f8b"/>
   </g>
-  <rect x="181" y="110" width="150" height="190" rx="14" fill="#fdf8ec"/>
-  <path d="M256 150 l14 30 33 4 -24 23 6 33 -29 -16 -29 16 6 -33 -24 -23 33 -4z" fill="#ffc145"/>
-  <path d="M96 262 h320 a160 150 0 0 1 -320 0z" fill="#ffc145"/>
-  <rect x="84" y="250" width="344" height="28" rx="14" fill="#ffd473"/>
+  <rect x="181" y="110" width="150" height="190" rx="18" fill="#fff6dc"/>
+  <path d="M256 146 l12 38 38 12 -38 12 -12 38 -12 -38 -38 -12 38 -12z" fill="#ffcf3f"/>
+  <path d="M96 262 h320 a160 150 0 0 1 -320 0z" fill="#ffcf3f"/>
+  <rect x="84" y="250" width="344" height="28" rx="14" fill="#ffe08a"/>
 </svg>

@@ -12,6 +12,9 @@
   const left = $derived(G.remainingMs(turn, now))
   const secs = $derived(Math.ceil(left / 1000))
   const total = $derived(s.settings.turnSeconds * 1000)
+  const RING_R = 40
+  const RING_C = 2 * Math.PI * RING_R
+  const ringLength = $derived(Math.max(0, Math.min(1, left / total)) * RING_C)
   let lastTick = Infinity
 
   onMount(() => {
@@ -64,39 +67,51 @@
       <p class="who">{turn.giver}</p>
       <p class="muted small">{s.teams[turn.team].name} · Round {s.round + 1}: {G.ROUNDS[s.round].title}</p>
     </div>
-    <div class="clock" role="timer" aria-live="off">{secs}</div>
+    <div class="clock">
+      <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+        <circle cx="48" cy="48" r={RING_R} class="track" />
+        <circle
+          cx="48"
+          cy="48"
+          r={RING_R}
+          class="arc"
+          stroke-dasharray="{ringLength} {RING_C}"
+          transform="rotate(-90 48 48)"
+        />
+      </svg>
+      <span class="secs" role="timer" aria-live="off">{secs}</span>
+    </div>
   </header>
-  <div class="bar" aria-hidden="true">
-    <div style="width: {Math.min(100, (left / total) * 100)}%"></div>
-  </div>
 
   <div class="slip-wrap">
     {#if paused}
       <button class="slip paused" onclick={resume}>
         <span class="big">Paused</span>
-        <span class="muted">Tap to resume</span>
+        <span class="tap">Tap to resume</span>
       </button>
     {:else}
-      <div class="slip" aria-live="polite">
-        {#key turn.current}
-          <span class="name">{game.slipText(turn.current)}</span>
-        {/key}
+      <div class="slip">
+        <div class="card" aria-live="polite">
+          {#key turn.current}
+            <span class="name">{game.slipText(turn.current)}</span>
+          {/key}
+        </div>
       </div>
     {/if}
   </div>
 
   <div class="meta">
-    <span>✓ {turn.got.length} this turn</span>
-    <span>{s.bowl.length} more in bowl</span>
+    <span>{turn.got.length} this turn</span>
+    <span>{s.bowl.length} more in the bowl</span>
   </div>
 
   <div class="buttons">
     <button class="ghost skip" disabled={paused || s.bowl.length === 0} onclick={skip}>Skip</button>
-    <button class="got" disabled={paused} onclick={got}>Got it!</button>
+    <button class="cyan got" disabled={paused} onclick={got}>Got it!</button>
   </div>
   <div class="minor">
-    <button class="link" disabled={paused || !G.canUndo(s)} onclick={undo}>↶ Undo</button>
-    {#if !paused}<button class="link" onclick={pause}>⏸ Pause</button>{/if}
+    <button class="link" disabled={paused || !G.canUndo(s)} onclick={undo}>Undo</button>
+    {#if !paused}<button class="link" onclick={pause}>Pause</button>{/if}
   </div>
 </div>
 
@@ -113,45 +128,57 @@
     gap: 12px;
   }
   .who {
-    font-weight: 800;
-    font-size: 1.3rem;
+    font-family: var(--display);
+    font-size: 2.4rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
     color: var(--team);
     margin: 0;
   }
   .small {
     font-size: 0.85rem;
-    margin: 2px 0 0;
+    margin: 4px 0 0;
   }
   .clock {
-    font-size: 3.4rem;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    min-width: 2ch;
-    text-align: right;
+    position: relative;
+    width: 96px;
+    height: 96px;
+    flex: none;
   }
-  .urgent .clock {
-    color: var(--bad);
+  .track,
+  .arc {
+    fill: none;
+    stroke-width: 8;
+  }
+  .track {
+    stroke: var(--stage-2);
+  }
+  .arc {
+    stroke: var(--gold);
+    stroke-linecap: round;
+  }
+  .secs {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--display);
+    font-size: 2.9rem;
+    line-height: 1;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .urgent .arc {
+    stroke: var(--pink);
+  }
+  .urgent .secs {
+    color: var(--pink);
     animation: pulse 1s ease-in-out infinite;
   }
   @keyframes pulse {
     50% {
-      transform: scale(1.12);
+      transform: scale(1.15);
     }
-  }
-  .bar {
-    height: 8px;
-    border-radius: 4px;
-    background: var(--surface-2);
-    margin: 12px 0 0;
-    overflow: hidden;
-  }
-  .bar div {
-    height: 100%;
-    background: var(--team);
-  }
-  .urgent .bar div {
-    background: var(--bad);
   }
   .slip-wrap {
     flex: 1;
@@ -161,21 +188,28 @@
   }
   .slip {
     width: 100%;
-    min-height: 220px;
-    background: #fdf8ec;
-    color: #1d1626;
-    border-radius: 20px;
-    padding: 24px;
+    min-height: 250px;
+    border-radius: var(--radius);
+    border: 6px dotted var(--gold);
+    padding: 10px;
+    box-shadow: 0 0 40px rgb(255 207 63 / 0.25);
+    display: flex;
+  }
+  .card {
+    flex: 1;
+    border-radius: 18px;
+    background: var(--bulb);
+    color: var(--midnight);
     display: grid;
     place-items: center;
     text-align: center;
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
-    transform: rotate(-1deg);
+    padding: 20px;
   }
   .name {
-    font-size: clamp(2rem, 9vw, 3.2rem);
-    font-weight: 800;
-    line-height: 1.1;
+    font-family: var(--display);
+    font-size: clamp(2.8rem, 14vw, 4.4rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
     word-break: break-word;
     animation: pop 160ms ease-out;
   }
@@ -188,34 +222,41 @@
   .slip.paused {
     background: var(--surface);
     color: var(--text);
-    transform: none;
-    display: flex;
+    border-color: var(--line);
+    box-shadow: none;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
   }
   .big {
-    font-size: 2rem;
+    font-size: 3rem;
+  }
+  .tap {
+    font-family: var(--body);
+    font-size: 1rem;
+    letter-spacing: 0;
+    color: var(--muted);
   }
   .meta {
     display: flex;
     justify-content: space-between;
     color: var(--muted);
     font-size: 0.9rem;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .buttons {
     display: grid;
     grid-template-columns: 1fr 2fr;
-    gap: 10px;
+    gap: 12px;
   }
   .buttons button {
     min-height: 88px;
-    font-size: 1.4rem;
+    border-radius: 32px;
+    font-size: 2rem;
   }
-  .got {
-    background: var(--good);
-    color: #062615;
+  .buttons .got {
+    font-size: 2.3rem;
   }
   .minor {
     display: flex;

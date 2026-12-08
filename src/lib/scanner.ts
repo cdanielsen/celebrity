@@ -37,7 +37,9 @@ export async function startScanner(
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
+      // Ask for HD: browsers often default to 640×480, and more pixels per QR square
+      // makes dense codes (10 long names) far more forgiving of blur and distance.
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false,
     })
   } catch (e) {
@@ -67,8 +69,8 @@ export async function startScanner(
         if (detector) {
           text = (await detector.detect(video))[0]?.rawValue ?? null
         } else {
-          // Downscale big frames: faster, and jsQR copes fine at this size.
-          const scale = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight))
+          // Only shrink frames bigger than HD: keeps jsQR fast without losing detail.
+          const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight))
           canvas.width = Math.round(video.videoWidth * scale)
           canvas.height = Math.round(video.videoHeight * scale)
           canvas.getContext('2d', { willReadFrequently: true })!.drawImage(video, 0, 0, canvas.width, canvas.height)
