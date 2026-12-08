@@ -1,0 +1,109 @@
+<script lang="ts">
+  import { game } from './lib/store.svelte'
+  import * as G from './lib/game'
+  import { keepAwake } from './lib/device'
+  import Home from './screens/Home.svelte'
+  import Setup from './screens/Setup.svelte'
+  import Entry from './screens/Entry.svelte'
+  import RoundIntro from './screens/RoundIntro.svelte'
+  import Handoff from './screens/Handoff.svelte'
+  import Turn from './screens/Turn.svelte'
+  import Summary from './screens/Summary.svelte'
+  import GameOver from './screens/GameOver.svelte'
+
+  const phase = $derived(game.state.phase)
+  // Home is a UI-only screen shown before setup; a game in progress skips it.
+  let showHome = $state(game.state.phase === 'setup')
+  let menuOpen = $state(false)
+
+  $effect(() => {
+    keepAwake(phase !== 'setup' && phase !== 'gameOver')
+  })
+
+  function quit() {
+    menuOpen = false
+    game.apply((s) => G.newGame(s.teams, s.settings))
+    showHome = true
+  }
+</script>
+
+<main>
+  {#if phase === 'setup' && showHome}
+    <Home onstart={() => (showHome = false)} />
+  {:else if phase === 'setup'}
+    <Setup onback={() => (showHome = true)} />
+  {:else}
+    {#if phase !== 'turn' && phase !== 'gameOver'}
+      <button class="menu-btn" aria-label="Game menu" onclick={() => (menuOpen = true)}>⋯</button>
+    {/if}
+    {#if phase === 'entry'}
+      <Entry />
+    {:else if phase === 'roundIntro'}
+      <RoundIntro />
+    {:else if phase === 'handoff'}
+      <Handoff />
+    {:else if phase === 'turn'}
+      <Turn />
+    {:else if phase === 'summary'}
+      <Summary />
+    {:else if phase === 'gameOver'}
+      <GameOver onnew={quit} />
+    {/if}
+  {/if}
+
+  {#if menuOpen}
+    <div class="overlay" role="presentation" onclick={() => (menuOpen = false)}>
+      <div
+        class="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Game menu"
+        tabindex="-1"
+        onclick={(e) => e.stopPropagation()}
+        onkeydown={(e) => e.key === 'Escape' && (menuOpen = false)}
+      >
+        <h2>Game menu</h2>
+        <button class="danger" onclick={quit}>Quit this game</button>
+        <button class="ghost" onclick={() => (menuOpen = false)}>Keep playing</button>
+      </div>
+    </div>
+  {/if}
+</main>
+
+<style>
+  .menu-btn {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 8px);
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    min-height: 0;
+    padding: 0;
+    font-size: 1.6rem;
+    line-height: 1;
+    background: transparent;
+    color: var(--muted);
+    z-index: 5;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.6);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 10;
+  }
+  .sheet {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 12px;
+  }
+  .sheet h2 {
+    margin: 0 0 4px;
+  }
+</style>

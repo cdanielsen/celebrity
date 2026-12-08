@@ -1,0 +1,201 @@
+<script lang="ts">
+  import { game, teamColor } from '../lib/store.svelte'
+  import * as G from '../lib/game'
+
+  let { onback }: { onback: () => void } = $props()
+
+  const s = $derived(game.state)
+  const problems = $derived(G.setupProblems(s))
+  let drafts = $state<string[]>([])
+
+  function edit(fn: (s: G.GameState) => void) {
+    game.apply((st) => {
+      fn(st)
+      return st
+    })
+  }
+
+  function addPlayer(team: number) {
+    const name = (drafts[team] ?? '').trim()
+    if (!name) return
+    edit((st) => st.teams[team].players.push(name))
+    drafts[team] = ''
+  }
+
+  function removePlayer(team: number, i: number) {
+    edit((st) => st.teams[team].players.splice(i, 1))
+  }
+
+  function addTeam() {
+    edit((st) => st.teams.push({ name: `Team ${st.teams.length + 1}`, players: [] }))
+  }
+
+  function removeTeam(i: number) {
+    edit((st) => st.teams.splice(i, 1))
+  }
+</script>
+
+<header class="top">
+  <button class="link" onclick={onback}>‹ Back</button>
+  <h1>Game setup</h1>
+</header>
+
+{#each s.teams as team, t (t)}
+  <section class="card team" style="--team: {teamColor(t)}">
+    <div class="team-head">
+      <input
+        class="team-name"
+        aria-label="Team name"
+        value={team.name}
+        onchange={(e) => edit((st) => (st.teams[t].name = e.currentTarget.value))}
+      />
+      {#if s.teams.length > G.MIN_TEAMS}
+        <button class="link" onclick={() => removeTeam(t)}>Remove</button>
+      {/if}
+    </div>
+
+    {#if team.players.length}
+      <ul class="players">
+        {#each team.players as player, i}
+          <li>
+            <span>{player}</span>
+            <button class="x" aria-label="Remove {player}" onclick={() => removePlayer(t, i)}>×</button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+
+    <form
+      class="add"
+      onsubmit={(e) => {
+        e.preventDefault()
+        addPlayer(t)
+      }}
+    >
+      <input placeholder="Add a player" aria-label="Add a player to {team.name}" bind:value={drafts[t]} enterkeyhint="done" autocapitalize="words" />
+      <button type="submit" class="ghost" disabled={!drafts[t]?.trim()}>Add</button>
+    </form>
+  </section>
+{/each}
+
+{#if s.teams.length < G.MAX_TEAMS}
+  <button class="ghost add-team" onclick={addTeam}>+ Add a team</button>
+{/if}
+
+<section class="card settings">
+  <label>
+    <span>Names per player</span>
+    <select
+      value={s.settings.namesPerPlayer}
+      onchange={(e) => edit((st) => (st.settings.namesPerPlayer = Number(e.currentTarget.value)))}
+    >
+      {#each [2, 3, 4, 5, 6] as n}
+        <option value={n}>{n}</option>
+      {/each}
+    </select>
+  </label>
+  <label>
+    <span>Seconds per turn</span>
+    <select
+      value={s.settings.turnSeconds}
+      onchange={(e) => edit((st) => (st.settings.turnSeconds = Number(e.currentTarget.value)))}
+    >
+      {#each [30, 45, 60, 75, 90] as n}
+        <option value={n}>{n}</option>
+      {/each}
+    </select>
+  </label>
+</section>
+
+<div class="spacer"></div>
+<div class="actions">
+  {#if problems.length}
+    <ul class="problems">
+      {#each problems as p}<li>{p}</li>{/each}
+    </ul>
+  {/if}
+  <button disabled={problems.length > 0} onclick={() => game.apply(G.startEntry)}>Start adding names</button>
+</div>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: -8px;
+  }
+  .top h1 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+  .team {
+    margin-top: 16px;
+    border-top: 6px solid var(--team);
+  }
+  .team-head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .team-name {
+    font-weight: 800;
+    font-size: 1.2rem;
+    background: transparent;
+    padding-left: 4px;
+  }
+  .players {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .players li {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border-radius: 999px;
+    padding-left: 14px;
+  }
+  .x {
+    min-height: 40px;
+    width: 40px;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 1.3rem;
+  }
+  .add {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .add button {
+    flex: none;
+  }
+  .add-team {
+    margin-top: 16px;
+  }
+  .settings {
+    margin-top: 16px;
+    display: grid;
+    gap: 12px;
+  }
+  label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+  }
+  label select {
+    width: 96px;
+  }
+  .problems {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+</style>
