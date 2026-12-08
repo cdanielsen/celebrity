@@ -90,15 +90,18 @@
 
 <style>
   h2 {
-    margin: 0 0 4px;
+    margin: 0 0 6px;
+    font-size: 2.6rem;
   }
   .count {
     margin: 12px 0 0;
     color: var(--muted);
   }
   .count strong {
-    color: var(--text);
-    font-size: 1.2rem;
+    color: var(--gold);
+    font-family: var(--display);
+    font-size: 1.8rem;
+    letter-spacing: 0.04em;
   }
   .add {
     display: flex;
@@ -107,6 +110,7 @@
   }
   .add button {
     flex: none;
+    font-size: 1.3rem;
   }
   .warn {
     color: var(--bad);
@@ -127,18 +131,20 @@
   .names li {
     display: flex;
     align-items: center;
-    background: #fdf8ec;
-    color: #1d1626;
+    background: var(--bulb);
+    color: var(--midnight);
     font-weight: 700;
-    border-radius: 10px;
-    padding-left: 12px;
+    border-radius: 999px;
+    padding-left: 16px;
   }
   .x {
     min-height: 40px;
     width: 40px;
     padding: 0;
     background: none;
-    color: #6b5f78;
+    box-shadow: none;
+    color: #5b5180;
+    font-family: var(--body);
     font-size: 1.3rem;
   }
 </style>

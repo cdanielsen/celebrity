@@ -36,5 +36,5 @@ class GameStore {
 
 export const game = new GameStore()
 
-export const TEAM_COLORS = ['#ff5d73', '#3fa7ff', '#ffc145', '#4fdc96']
+export const TEAM_COLORS = ['#ff4f8b', '#3fe0e8', '#ffcf3f']
 export const teamColor = (i: number) => TEAM_COLORS[i % TEAM_COLORS.length]

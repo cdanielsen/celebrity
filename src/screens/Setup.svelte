@@ -131,11 +131,11 @@
   }
   .top h1 {
     margin: 0;
-    font-size: 1.6rem;
+    font-size: 2.6rem;
   }
   .team {
     margin-top: 16px;
-    border-top: 6px solid var(--team);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--team) 60%, transparent);
   }
   .team-head {
     display: flex;
@@ -143,10 +143,16 @@
     align-items: center;
   }
   .team-name {
-    font-weight: 800;
-    font-size: 1.2rem;
+    font-family: var(--display);
+    font-size: 2rem;
+    letter-spacing: 0.04em;
+    color: var(--team);
     background: transparent;
-    padding-left: 4px;
+    border-color: transparent;
+    padding: 4px 4px 0;
+  }
+  .team-name:focus {
+    border-color: var(--line);
   }
   .players {
     list-style: none;
@@ -159,6 +165,7 @@
   .players li {
     display: flex;
     align-items: center;
+    font-weight: 600;
     background: var(--surface-2);
     border-radius: 999px;
     padding-left: 14px;
@@ -168,7 +175,9 @@
     width: 40px;
     padding: 0;
     background: none;
+    box-shadow: none;
     color: var(--muted);
+    font-family: var(--body);
     font-size: 1.3rem;
   }
   .add {
@@ -178,6 +187,7 @@
   }
   .add button {
     flex: none;
+    font-size: 1.3rem;
   }
   .add-team {
     margin-top: 16px;
@@ -195,7 +205,7 @@
     font-weight: 600;
   }
   label select {
-    width: 120px;
+    width: 130px;
   }
   .problems {
     margin: 0;

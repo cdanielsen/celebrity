@@ -5,6 +5,7 @@
   import Qr from '../components/Qr.svelte'
   import NameForm from '../components/NameForm.svelte'
   import Scanner from './Scanner.svelte'
+  import ScanIcon from '../components/ScanIcon.svelte'
 
   const s = $derived(game.state)
   const waiting = $derived(G.waitingFor(s))
@@ -47,7 +48,7 @@
       Scan with your phone’s camera, pick your name and add {s.settings.namesPerPlayer} names.
       Then show your code to this phone.
     </p>
-    <button onclick={() => (scanning = true)}>📷 Scan players’ codes</button>
+    <button class="cyan scan" onclick={() => (scanning = true)}><ScanIcon /> Scan players’ codes</button>
   </section>
 
   <section class="players">
@@ -56,10 +57,10 @@
       <ul>
         {#each team.players as player}
           {@const done = G.namesBy(s, player).length > 0}
-          <li class:done>
-            <span class="status" aria-hidden="true">{done ? '✓' : '…'}</span>
+          <li class="pill-row" class:done>
+            <span class="dot" style="background: {teamColor(t)}" aria-hidden="true"></span>
             <span class="who">{player}</span>
-            <span class="muted small">{done ? 'ready' : 'waiting'}</span>
+            <span class="status">{done ? 'Ready' : 'Waiting'}</span>
             <button class="link" onclick={() => (local = { player, revealed: false })}>
               {done ? 'Redo here' : 'Add here'}
             </button>
@@ -85,58 +86,65 @@
 <style>
   .title {
     margin: 8px 0 14px;
-    font-size: 1.8rem;
+    font-size: 2.8rem;
   }
   .join {
     display: grid;
-    gap: 12px;
+    gap: 14px;
+    justify-items: center;
   }
   .join :global(.qr) {
-    max-width: 260px;
+    max-width: 210px;
   }
   .hint {
     margin: 0;
-    color: var(--muted);
+    color: #cfc6ec;
     font-size: 0.95rem;
   }
+  .scan {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
   .players h2 {
-    font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin: 20px 0 8px;
+    font-size: 1.6rem;
+    letter-spacing: 0.06em;
+    margin: 22px 0 8px;
   }
   .players ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 6px;
+    gap: 8px;
   }
   .players li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--surface);
-    border-radius: 12px;
-    padding: 4px 6px 4px 14px;
+    padding: 4px 6px 4px 18px;
   }
-  .status {
-    width: 1.2em;
-    font-weight: 900;
-    color: var(--muted);
-  }
-  .done .status {
-    color: var(--good);
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
   }
   .who {
     flex: 1;
+  }
+  .status {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .done .status {
+    color: var(--gold);
     font-weight: 700;
   }
   .small {
     font-size: 0.85rem;
   }
   .big-name {
-    font-size: 3rem;
+    font-size: 4rem;
     margin: 4px 0;
     word-break: break-word;
   }

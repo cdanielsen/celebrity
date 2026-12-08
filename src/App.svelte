@@ -96,6 +96,8 @@
     font-size: 1.6rem;
     line-height: 1;
     background: transparent;
+    box-shadow: none;
+    font-family: var(--body);
     color: var(--muted);
     z-index: 5;
   }
@@ -112,12 +114,13 @@
     width: 100%;
     max-width: 480px;
     background: var(--surface);
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
     padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
     display: grid;
     gap: 12px;
   }
   .sheet h2 {
     margin: 0 0 4px;
+    font-size: 2.2rem;
   }
 </style>

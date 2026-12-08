@@ -2,6 +2,7 @@
   import { game } from '../lib/store.svelte'
   import * as G from '../lib/game'
   import Scoreboard from '../components/Scoreboard.svelte'
+  import Stars from '../components/Stars.svelte'
 
   const s = $derived(game.state)
   const round = $derived(G.ROUNDS[s.round])
@@ -9,7 +10,8 @@
 
 <div class="spacer"></div>
 <div class="center">
-  <p class="eyebrow">Round {s.round + 1} of {G.ROUNDS.length}</p>
+  <Stars size={96} />
+  <p class="eyebrow round-of">Round {s.round + 1} of {G.ROUNDS.length}</p>
   <h1>{round.title}</h1>
   <p class="rule">{round.rule}</p>
   <p class="muted">{s.slips.length} names in the bowl.</p>
@@ -35,9 +37,15 @@
 </div>
 
 <style>
+  .round-of {
+    color: var(--cyan);
+    margin-top: 14px;
+  }
   h1 {
-    font-size: 3rem;
-    margin: 6px 0 10px;
+    font-size: 5.2rem;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgb(255 207 63 / 0.4);
+    margin: 6px 0 12px;
   }
   .rule {
     font-size: 1.25rem;

@@ -51,13 +51,21 @@
 
 <style>
   .head h1 {
-    font-size: 2.6rem;
-    margin: 6px 0;
-    color: var(--team);
+    font-size: 4.4rem;
+    margin: 8px 0 6px;
+    color: var(--pink);
+    text-shadow: 0 0 26px rgb(255 79 139 / 0.45);
   }
   .count {
     margin: 0 0 12px;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
+  }
+  .count strong {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 1.8rem;
+    color: var(--gold);
+    vertical-align: -0.1em;
   }
   .hint {
     font-size: 0.9rem;
@@ -68,7 +76,7 @@
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 6px;
+    gap: 8px;
   }
   .slips button {
     width: 100%;
@@ -79,17 +87,24 @@
     text-align: left;
     background: var(--surface);
     color: var(--text);
+    box-shadow: none;
+    font-family: var(--body);
+    font-size: 1rem;
     font-weight: 600;
+    letter-spacing: 0;
+    padding: 10px 18px;
   }
   .slips button.off {
-    opacity: 0.55;
+    background: transparent;
+    border: 1px dashed var(--line);
+    color: var(--muted);
   }
   .slips button.off .text {
     text-decoration: line-through;
   }
   .mark {
-    width: 1.5em;
-    color: var(--good);
+    width: 1.2em;
+    color: var(--cyan);
     font-weight: 900;
   }
   .off .mark {

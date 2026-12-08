@@ -6,10 +6,9 @@
   const totals = $derived(G.totals(game.state))
 </script>
 
-<div class="board">
+<div class="board" style="grid-template-columns: repeat({game.state.teams.length}, minmax(0, 1fr))">
   {#each game.state.teams as team, i}
-    <div class="row" class:hl={i === highlight} style="--team: {teamColor(i)}">
-      <span class="dot"></span>
+    <div class="tile" class:hl={i === highlight} style="--team: {teamColor(i)}">
       <span class="name">{team.name}</span>
       <span class="score">{totals[i]}</span>
     </div>
@@ -19,33 +18,38 @@
 <style>
   .board {
     display: grid;
-    gap: 8px;
-  }
-  .row {
-    display: flex;
-    align-items: center;
     gap: 10px;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
     background: var(--surface);
-    border-radius: 12px;
-    padding: 12px 14px;
+    border-radius: 24px;
+    padding: 12px 8px 10px;
     border: 2px solid transparent;
+    min-width: 0;
   }
-  .row.hl {
+  .tile.hl {
     border-color: var(--team);
-  }
-  .dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--team);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--team) 30%, transparent);
   }
   .name {
-    flex: 1;
+    font-size: 0.75rem;
     font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--team);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .score {
-    font-weight: 800;
-    font-size: 1.3rem;
+    font-family: var(--display);
+    font-size: 3rem;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
   }
 </style>

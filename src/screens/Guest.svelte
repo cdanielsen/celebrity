@@ -99,13 +99,12 @@
 <style>
   .title {
     margin: 8px 0 12px;
-    font-size: 2rem;
+    font-size: 3rem;
   }
   h2 {
-    font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin: 18px 0 8px;
+    font-size: 1.6rem;
+    letter-spacing: 0.06em;
+    margin: 20px 0 8px;
   }
   .pick {
     display: grid;
@@ -113,7 +112,8 @@
     gap: 8px;
   }
   .pick button {
-    border-left: 5px solid var(--team);
+    border-color: var(--team);
+    font-size: 1.6rem;
   }
   .switch {
     margin: 8px auto 0;

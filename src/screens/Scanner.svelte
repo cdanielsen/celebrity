@@ -129,13 +129,15 @@
   }
   h2 {
     margin: 0;
+    font-size: 2.2rem;
   }
   .close {
     min-height: 44px;
+    font-size: 1.3rem;
   }
   .viewport {
     position: relative;
-    border-radius: 20px;
+    border-radius: var(--radius);
     overflow: hidden;
     background: #000;
     aspect-ratio: 1;
@@ -152,8 +154,8 @@
   .frame {
     position: absolute;
     inset: 14%;
-    border: 4px solid rgb(255 255 255 / 0.85);
-    border-radius: 18px;
+    border: 5px dotted var(--gold);
+    border-radius: 22px;
     box-shadow: 0 0 0 999px rgb(0 0 0 / 0.35);
   }
   .overlay-text {
@@ -172,15 +174,16 @@
   }
   .msg {
     font-weight: 700;
-    padding: 10px 14px;
-    border-radius: 12px;
+    padding: 12px 18px;
+    border-radius: 999px;
   }
   .msg.ok {
-    background: rgb(79 220 150 / 0.15);
+    background: rgb(63 224 232 / 0.15);
     color: var(--good);
   }
   .msg.bad {
-    background: rgb(255 93 115 / 0.15);
+    border-radius: 20px;
+    background: rgb(255 79 139 / 0.15);
     color: var(--bad);
   }
   .error {
@@ -193,5 +196,6 @@
   }
   .paste button {
     flex: none;
+    font-size: 1.3rem;
   }
 </style>

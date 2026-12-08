@@ -1,6 +1,7 @@
 <script lang="ts">
   import { game, teamColor } from '../lib/store.svelte'
   import * as G from '../lib/game'
+  import Stars from '../components/Stars.svelte'
 
   let { onnew }: { onnew: () => void } = $props()
 
@@ -12,9 +13,10 @@
 </script>
 
 <div class="center head">
-  <div class="trophy" aria-hidden="true">🏆</div>
+  <Stars size={150} />
+  <p class="eyebrow final">Final scores</p>
   {#if winners.length === 1}
-    <h1 style="color: {teamColor(winners[0])}">{s.teams[winners[0]].name} wins!</h1>
+    <h1 style="--team: {teamColor(winners[0])}" class="winner">{s.teams[winners[0]].name} wins!</h1>
   {:else}
     <h1>It’s a tie!</h1>
     <p class="muted">{winners.map((i) => s.teams[i].name).join(' & ')}</p>
@@ -61,43 +63,55 @@
   .head {
     padding-top: 24px;
   }
-  .trophy {
-    font-size: 4rem;
+  .final {
+    color: var(--cyan);
+    margin-top: 16px;
   }
   h1 {
-    font-size: 2.6rem;
-    margin: 6px 0;
+    font-size: 4.6rem;
+    margin: 8px 0;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgb(255 207 63 / 0.4);
+    word-break: break-word;
+  }
+  h1.winner {
+    color: var(--team);
+    text-shadow: 0 0 30px color-mix(in srgb, var(--team) 45%, transparent);
   }
   table {
     width: 100%;
     border-collapse: separate;
-    border-spacing: 0 6px;
+    border-spacing: 0 8px;
     margin-top: 16px;
     font-variant-numeric: tabular-nums;
   }
   thead th {
-    font-size: 0.75rem;
+    font-size: 0.68rem;
     color: var(--muted);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
   }
   tbody th,
   tbody td {
     background: var(--surface);
-    padding: 12px 8px;
+    padding: 12px 6px;
     text-align: center;
+    font-weight: 600;
   }
   tbody th {
     text-align: left;
-    border-radius: 12px 0 0 12px;
-    border-left: 5px solid var(--team);
-    padding-left: 12px;
+    border-radius: 999px 0 0 999px;
+    padding-left: 18px;
+    color: var(--team);
+    font-weight: 800;
   }
   .total {
-    font-weight: 900;
-    font-size: 1.2rem;
-    border-radius: 0 12px 12px 0;
+    font-family: var(--display);
+    font-size: 1.9rem;
+    line-height: 1;
+    border-radius: 0 999px 999px 0;
+    padding-right: 14px;
   }
   .reveal {
     margin: 12px auto 0;
