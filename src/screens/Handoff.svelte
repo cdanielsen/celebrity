@@ -14,7 +14,7 @@
   }
 </script>
 
-<p class="eyebrow">Round {s.round + 1} · {G.ROUNDS[s.round].title} · {s.bowl.length} left</p>
+<p class="eyebrow clear-menu">Round {s.round + 1} · {G.ROUNDS[s.round].title} · {s.bowl.length} left</p>
 <div class="spacer"></div>
 <div class="center" style="--team: {teamColor(s.turnTeam)}">
   <p class="team">{team.name}</p>

@@ -18,13 +18,15 @@ export const ROUNDS = [
 ] as const
 
 export const MIN_TEAMS = 2
-export const MAX_TEAMS = 4
+export const MAX_TEAMS = 3
 export const MIN_PLAYERS_PER_TEAM = 2
 /** Leftover time shorter than this is not carried into the next round. */
 export const MIN_CARRY_MS = 5_000
 
+/** Turn lengths offered in setup: 1 to 3 minutes in 30-second steps. */
+export const TURN_SECONDS = [60, 90, 120, 150, 180] as const
+
 export interface Settings {
-  namesPerPlayer: number
   turnSeconds: number
 }
 
@@ -93,7 +95,7 @@ export interface GameState {
 export type Rng = () => number
 
 export function defaultSettings(): Settings {
-  return { namesPerPlayer: 4, turnSeconds: 60 }
+  return { turnSeconds: 60 }
 }
 
 export function newGame(teams?: Team[], settings?: Settings): GameState {
@@ -171,13 +173,16 @@ export function isDuplicate(s: GameState, text: string, author?: string): boolea
   return s.slips.some((x) => x.author !== author && normalize(x.text) === key)
 }
 
-/** Record the current entrant's names and move on. */
+/** Record the current entrant's names (as many as they came up with) and move on. */
 export function submitNames(s: GameState, names: string[], rng: Rng): GameState {
   const order = entryOrder(s)
   const author = order[s.entryIndex]
-  const cleaned = names.map((x) => x.trim().replace(/\s+/g, ' ')).filter(Boolean)
-  if (cleaned.length !== s.settings.namesPerPlayer)
-    throw new Error(`Enter exactly ${s.settings.namesPerPlayer} names`)
+  const cleaned: string[] = []
+  for (const raw of names) {
+    const text = raw.trim().replace(/\s+/g, ' ')
+    if (text && !cleaned.some((c) => normalize(c) === normalize(text))) cleaned.push(text)
+  }
+  if (!cleaned.length) throw new Error('Enter at least one name')
   const n = clone(s)
   n.slips = n.slips.filter((x) => x.author !== author)
   let id = n.slips.reduce((m, x) => Math.max(m, x.id), -1) + 1

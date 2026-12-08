@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   type GameState,
+  MAX_TEAMS,
   canUndo,
   currentGiver,
   finishSummary,
@@ -29,12 +30,13 @@ import {
 const first = () => 0
 
 function setup(namesPerPlayer = 2): GameState {
+  // Players may enter any number of names; these tests give each player two.
   let s = newGame(
     [
       { name: 'Red', players: ['Ann', 'Bo'] },
       { name: 'Blue', players: ['Cy', 'Di'] },
     ],
-    { namesPerPlayer, turnSeconds: 60 },
+    { turnSeconds: 60 },
   )
   s = startEntry(s)
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
@@ -68,9 +70,22 @@ describe('setup', () => {
     expect(s.slips[0]).toMatchObject({ text: 'A', author: 'Ann' })
   })
 
-  it('requires the configured number of names', () => {
+  it('accepts any number of names, but at least one', () => {
     const s = startEntry(setup())
-    expect(() => submitNames(s, ['only one'], first)).toThrow()
+    expect(() => submitNames(s, ['', '  '], first)).toThrow()
+    const one = submitNames(s, ['Solo'], first)
+    expect(one.slips).toHaveLength(1)
+    const many = submitNames(s, ['A', 'B', 'C', 'D', 'E', 'F'], first)
+    expect(many.slips).toHaveLength(6)
+  })
+
+  it('drops repeats within one player\'s names', () => {
+    const s = submitNames(startEntry(setup()), ['Cher', ' cher ', 'Prince'], first)
+    expect(s.slips.map((x) => x.text)).toEqual(['Cher', 'Prince'])
+  })
+
+  it('allows at most three teams', () => {
+    expect(MAX_TEAMS).toBe(3)
   })
 
   it('detects duplicates case-insensitively, ignoring your own entries', () => {

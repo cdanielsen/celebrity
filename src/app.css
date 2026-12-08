@@ -153,3 +153,8 @@ select:focus {
 .center {
   text-align: center;
 }
+
+/* Keeps left-aligned header text clear of the fixed game-menu button. */
+.clear-menu {
+  padding-right: 44px;
+}

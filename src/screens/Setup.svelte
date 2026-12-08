@@ -30,6 +30,11 @@
     edit((st) => st.teams.push({ name: `Team ${st.teams.length + 1}`, players: [] }))
   }
 
+  const formatMinutes = (secs: number) => {
+    const m = Math.floor(secs / 60)
+    return secs % 60 ? `${m}½ min` : `${m} min`
+  }
+
   function removeTeam(i: number) {
     edit((st) => st.teams.splice(i, 1))
   }
@@ -50,7 +55,7 @@
         onchange={(e) => edit((st) => (st.teams[t].name = e.currentTarget.value))}
       />
       {#if s.teams.length > G.MIN_TEAMS}
-        <button class="link" onclick={() => removeTeam(t)}>Remove</button>
+        <button class="link" aria-label="Remove {team.name}" onclick={() => removeTeam(t)}>Remove</button>
       {/if}
     </div>
 
@@ -84,24 +89,13 @@
 
 <section class="card settings">
   <label>
-    <span>Names per player</span>
-    <select
-      value={s.settings.namesPerPlayer}
-      onchange={(e) => edit((st) => (st.settings.namesPerPlayer = Number(e.currentTarget.value)))}
-    >
-      {#each [2, 3, 4, 5, 6] as n}
-        <option value={n}>{n}</option>
-      {/each}
-    </select>
-  </label>
-  <label>
-    <span>Seconds per turn</span>
+    <span>Turn length</span>
     <select
       value={s.settings.turnSeconds}
       onchange={(e) => edit((st) => (st.settings.turnSeconds = Number(e.currentTarget.value)))}
     >
-      {#each [30, 45, 60, 75, 90] as n}
-        <option value={n}>{n}</option>
+      {#each G.TURN_SECONDS as n}
+        <option value={n}>{formatMinutes(n)}</option>
       {/each}
     </select>
   </label>
@@ -190,7 +184,7 @@
     font-weight: 600;
   }
   label select {
-    width: 96px;
+    width: 120px;
   }
   .problems {
     margin: 0;

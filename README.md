@@ -4,8 +4,8 @@ The party game of names (also known as Fishbowl or Salad Bowl), played on **one 
 
 ## How it plays
 
-1. **Setup:** 2–4 teams, at least 2 players each. Choose names per player (default 4) and turn length (default 60s).
-2. **Fill the bowl:** the phone goes round; each player privately enters their names. Duplicates are caught.
+1. **Setup:** 2 or 3 teams, at least 2 players each. Turn length from 1 to 3 minutes (default 1 minute).
+2. **Fill the bowl:** the phone goes round; each player privately adds as many names as they can think of (at least one). Duplicates are caught.
 3. **Three rounds** with the same names: **Describe** → **One Word** → **Charades**.
 4. On a turn the clue-giver taps **Got it!** or **Skip**, with Undo and Pause. Afterwards a summary lets you take back a mistaken "got it".
 5. If the bowl empties mid-turn, the clue-giver keeps their leftover time (5s or more) for the next round.
