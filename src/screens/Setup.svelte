@@ -60,6 +60,7 @@
       <input
         class="team-name"
         aria-label="Team name"
+        maxlength={G.MAX_TEAM_NAME}
         value={team.name}
         onchange={(e) => edit((st) => (st.teams[t].name = e.currentTarget.value))}
       />

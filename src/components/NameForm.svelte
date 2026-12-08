@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { normalize } from '../lib/game'
+  import { MAX_SLIP_NAME, normalize } from '../lib/game'
 
   let {
     player,
@@ -59,6 +59,7 @@
       bind:value={draft}
       placeholder="Add a name"
       aria-label="Add a name"
+      maxlength={MAX_SLIP_NAME}
       aria-invalid={!!problem}
       autocapitalize="words"
       autocorrect="off"

@@ -142,6 +142,9 @@ export const normalize = (text: string) =>
 // ---------------------------------------------------------------- setup ----
 
 export const MAX_PLAYER_NAME = 20
+export const MAX_TEAM_NAME = 20
+/** Longest name a player can put in the bowl. Length only: "AC/DC" and "P!nk" are fine. */
+export const MAX_SLIP_NAME = 40
 // Letters from any language (with their accents), digits, and the punctuation real
 // names use. Must start with a letter or digit. Blocks emoji and symbols.
 const PLAYER_NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '’.-]*$/u
@@ -162,6 +165,8 @@ export function setupProblems(s: GameState): string[] {
   if (s.teams.length < MIN_TEAMS) problems.push(`Need at least ${MIN_TEAMS} teams.`)
   s.teams.forEach((t, i) => {
     const label = t.name.trim() || `Team ${i + 1}`
+    if ([...t.name.trim()].length > MAX_TEAM_NAME)
+      problems.push(`Keep team names to ${MAX_TEAM_NAME} characters.`)
     if (t.players.length < MIN_PLAYERS_PER_TEAM)
       problems.push(`${label} needs at least ${MIN_PLAYERS_PER_TEAM} players.`)
   })
@@ -226,6 +231,8 @@ export function setPlayerNames(s: GameState, player: string, names: string[]): G
   const cleaned = cleanNames(names)
   if (cleaned.length !== s.settings.namesPerPlayer)
     throw new Error(`Enter exactly ${s.settings.namesPerPlayer} different names`)
+  if (cleaned.some((x) => [...x].length > MAX_SLIP_NAME))
+    throw new Error(`Keep names to ${MAX_SLIP_NAME} characters`)
   const n = clone(s)
   n.slips = n.slips.filter((x) => x.author !== player)
   let id = n.slips.reduce((m, x) => Math.max(m, x.id), -1) + 1
