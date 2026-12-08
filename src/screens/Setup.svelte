@@ -119,7 +119,7 @@
       {#each problems as p}<li>{p}</li>{/each}
     </ul>
   {/if}
-  <button disabled={problems.length > 0} onclick={() => game.apply(G.startEntry)}>Start adding names</button>
+  <button disabled={problems.length > 0} onclick={() => game.apply((st) => G.startEntry(st, G.newGameId(Math.random)))}>Start adding names</button>
 </div>
 
 <style>

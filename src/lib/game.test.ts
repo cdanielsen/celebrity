@@ -8,7 +8,6 @@ import {
   currentGiver,
   finishSummary,
   gotIt,
-  isDuplicate,
   leaders,
   newGame,
   pause,
@@ -19,7 +18,9 @@ import {
   skip,
   startEntry,
   startTurn,
-  submitNames,
+  setPlayerNames,
+  startRounds,
+  waitingFor,
   summarySlips,
   timeUp,
   toHandoff,
@@ -40,15 +41,17 @@ function setup(namesPerPlayer = 2): GameState {
     ],
     { namesPerPlayer, turnSeconds: 60 },
   )
-  s = startEntry(s)
+  s = startEntry(s, 'game1')
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
   let k = 0
-  while (s.phase === 'entry') {
-    s = submitNames(s, names.slice(k, k + namesPerPlayer), first)
+  for (const player of ['Ann', 'Bo', 'Cy', 'Di']) {
+    s = setPlayerNames(s, player, names.slice(k, k + namesPerPlayer))
     k += namesPerPlayer
   }
-  return s
+  return startRounds(s, first)
 }
+
+const entry = () => startEntry(setup(), 'game2')
 
 const text = (s: GameState, id: number | null) => s.slips.find((x) => x.id === id)?.text
 
@@ -73,10 +76,35 @@ describe('setup', () => {
   })
 
   it('requires the configured number of different names', () => {
-    const s = startEntry(setup())
-    expect(() => submitNames(s, ['only one'], first)).toThrow()
-    expect(() => submitNames(s, ['Cher', ' cher '], first)).toThrow()
-    expect(submitNames(s, ['Cher', 'Prince'], first).slips).toHaveLength(2)
+    const s = entry()
+    expect(() => setPlayerNames(s, 'Ann', ['only one'])).toThrow()
+    expect(() => setPlayerNames(s, 'Ann', ['Cher', ' cher '])).toThrow()
+    expect(() => setPlayerNames(s, 'Zed', ['Cher', 'Prince'])).toThrow()
+    expect(setPlayerNames(s, 'Ann', ['Cher', 'Prince']).slips).toHaveLength(2)
+  })
+
+  it('takes names in any order and waits for everyone before starting', () => {
+    let s = entry()
+    expect(s.gameId).toBe('game2')
+    s = setPlayerNames(s, 'Di', ['A', 'B'])
+    s = setPlayerNames(s, 'Ann', ['C', 'D'])
+    expect(waitingFor(s)).toEqual(['Bo', 'Cy'])
+    expect(startRounds(s, first)).toBe(s)
+    s = setPlayerNames(s, 'Cy', ['E', 'F'])
+    s = setPlayerNames(s, 'Bo', ['G', 'H'])
+    expect(startRounds(s, first).phase).toBe('roundIntro')
+  })
+
+  it('replaces a player\'s names if they enter again', () => {
+    let s = setPlayerNames(entry(), 'Ann', ['A', 'B'])
+    s = setPlayerNames(s, 'Ann', ['C', 'D'])
+    expect(s.slips.map((x) => x.text)).toEqual(['C', 'D'])
+  })
+
+  it('keeps duplicate names from different players, like paper slips', () => {
+    let s = setPlayerNames(entry(), 'Ann', ['Cher', 'Prince'])
+    s = setPlayerNames(s, 'Cy', ['cher', 'Madonna'])
+    expect(s.slips).toHaveLength(4)
   })
 
   it('offers 2–3 teams, 5–10 names each and 1–3 minute turns', () => {
@@ -84,13 +112,6 @@ describe('setup', () => {
     expect([NAMES_PER_PLAYER[0], NAMES_PER_PLAYER.at(-1)]).toEqual([5, 10])
     expect([TURN_SECONDS[0], TURN_SECONDS.at(-1)]).toEqual([60, 180])
     expect(newGame().settings).toEqual({ namesPerPlayer: 5, turnSeconds: 60 })
-  })
-
-  it('detects duplicates case-insensitively, ignoring your own entries', () => {
-    const s = setup()
-    expect(isDuplicate(s, '  a ')).toBe(true)
-    expect(isDuplicate(s, 'a', 'Ann')).toBe(false)
-    expect(isDuplicate(s, 'Z')).toBe(false)
   })
 })
 
@@ -272,8 +293,9 @@ describe('persistence helpers', () => {
   })
 
   it('rematch keeps teams and settings but clears names', () => {
-    const r = rematch(setup())
+    const r = rematch(setup(), 'game3')
     expect(r.phase).toBe('entry')
+    expect(r.gameId).toBe('game3')
     expect(r.slips).toEqual([])
     expect(r.teams[0].players).toEqual(['Ann', 'Bo'])
   })

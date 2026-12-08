@@ -4,12 +4,22 @@
   import { keepAwake } from './lib/device'
   import Home from './screens/Home.svelte'
   import Setup from './screens/Setup.svelte'
-  import Entry from './screens/Entry.svelte'
+  import Collect from './screens/Collect.svelte'
+  import Guest from './screens/Guest.svelte'
+  import { parseJoin } from './lib/codes'
   import RoundIntro from './screens/RoundIntro.svelte'
   import Handoff from './screens/Handoff.svelte'
   import Turn from './screens/Turn.svelte'
   import Summary from './screens/Summary.svelte'
   import GameOver from './screens/GameOver.svelte'
+
+  // A guest phone that opened the host's join link sees only the guest screens.
+  let join = $state(parseJoin(location.hash))
+  window.addEventListener('hashchange', () => (join = parseJoin(location.hash)))
+  function leaveGuest() {
+    history.replaceState(null, '', location.pathname)
+    join = null
+  }
 
   const phase = $derived(game.state.phase)
   // Home is a UI-only screen shown before setup; a game in progress skips it.
@@ -17,7 +27,7 @@
   let menuOpen = $state(false)
 
   $effect(() => {
-    keepAwake(phase !== 'setup' && phase !== 'gameOver')
+    keepAwake(!join && phase !== 'setup' && phase !== 'gameOver')
   })
 
   function quit() {
@@ -28,7 +38,11 @@
 </script>
 
 <main>
-  {#if phase === 'setup' && showHome}
+  {#if join}
+    {#key join.gameId}
+      <Guest {join} onleave={leaveGuest} />
+    {/key}
+  {:else if phase === 'setup' && showHome}
     <Home onstart={() => (showHome = false)} />
   {:else if phase === 'setup'}
     <Setup onback={() => (showHome = true)} />
@@ -37,7 +51,7 @@
       <button class="menu-btn" aria-label="Game menu" onclick={() => (menuOpen = true)}>⋯</button>
     {/if}
     {#if phase === 'entry'}
-      <Entry />
+      <Collect />
     {:else if phase === 'roundIntro'}
       <RoundIntro />
     {:else if phase === 'handoff'}

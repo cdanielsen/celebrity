@@ -53,7 +53,7 @@
 
 <div class="spacer"></div>
 <div class="actions">
-  <button onclick={() => game.apply(G.rematch)}>Rematch, same teams</button>
+  <button onclick={() => game.apply((st) => G.rematch(st, G.newGameId(Math.random)))}>Rematch, same teams</button>
   <button class="ghost" onclick={onnew}>New game</button>
 </div>
 

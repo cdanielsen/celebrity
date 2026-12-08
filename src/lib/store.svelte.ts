@@ -1,13 +1,13 @@
 import * as G from './game'
 
-const KEY = 'celebrity:v1'
+const KEY = 'celebrity:v2'
 
 function load(): G.GameState {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const s = JSON.parse(raw) as G.GameState
-      if (s.version === 1) return G.restore(s, Date.now())
+      if (s.version === 2) return G.restore(s, Date.now())
     }
   } catch {
     // Corrupt or unavailable storage: start fresh.

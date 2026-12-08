@@ -74,13 +74,14 @@ export type Phase =
   | 'gameOver'
 
 export interface GameState {
-  version: 1
+  version: 2
+  /** Random ID for this game, so codes from guest phones can't land in the wrong game. */
+  gameId: string
   phase: Phase
   settings: Settings
   teams: Team[]
+  /** Names in the bowl. Duplicates across players are allowed, like paper slips. */
   slips: Slip[]
-  /** Index into entryOrder of the player currently entering names. */
-  entryIndex: number
   round: number
   bowl: number[]
   /** scores[round][team] */
@@ -104,7 +105,8 @@ export function defaultSettings(): Settings {
 
 export function newGame(teams?: Team[], settings?: Settings): GameState {
   return {
-    version: 1,
+    version: 2,
+    gameId: '',
     phase: 'setup',
     settings: settings ?? defaultSettings(),
     teams: teams ?? [
@@ -112,7 +114,6 @@ export function newGame(teams?: Team[], settings?: Settings): GameState {
       { name: 'Team 2', players: [] },
     ],
     slips: [],
-    entryIndex: 0,
     round: 0,
     bowl: [],
     scores: [],
@@ -153,48 +154,71 @@ export function setupProblems(s: GameState): string[] {
   return problems
 }
 
-/** Everyone who enters names, in order. */
-export function entryOrder(s: GameState): string[] {
+/** Every player, team by team. */
+export function allPlayers(s: GameState): string[] {
   return s.teams.flatMap((t) => t.players)
 }
 
-export function startEntry(s: GameState): GameState {
+/** A short random game ID (letters and digits). */
+export function newGameId(rng: Rng): string {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789'
+  return Array.from({ length: 8 }, () => chars[Math.floor(rng() * chars.length)]).join('')
+}
+
+export function startEntry(s: GameState, gameId: string): GameState {
   if (setupProblems(s).length) throw new Error('Setup is incomplete')
   const n = clone(s)
   n.teams = n.teams.map((t, i) => ({
     name: t.name.trim() || `Team ${i + 1}`,
     players: t.players.map((p) => p.trim()),
   }))
+  n.gameId = gameId
   n.phase = 'entry'
-  n.entryIndex = 0
   n.slips = []
   return n
 }
 
-/** Is this name already in the bowl (from someone other than `author`)? */
-export function isDuplicate(s: GameState, text: string, author?: string): boolean {
-  const key = normalize(text)
-  return s.slips.some((x) => x.author !== author && normalize(x.text) === key)
-}
-
-/** Record the current entrant's names and move on. */
-export function submitNames(s: GameState, names: string[], rng: Rng): GameState {
-  const order = entryOrder(s)
-  const author = order[s.entryIndex]
+/** Trim, collapse spaces and drop one player's repeated names. */
+export function cleanNames(names: string[]): string[] {
   const cleaned: string[] = []
   for (const raw of names) {
     const text = raw.trim().replace(/\s+/g, ' ')
     if (text && !cleaned.some((c) => normalize(c) === normalize(text))) cleaned.push(text)
   }
+  return cleaned
+}
+
+/** Names a player has put in the bowl so far. */
+export function namesBy(s: GameState, player: string): Slip[] {
+  return s.slips.filter((x) => x.author === player)
+}
+
+/** Players who haven't added their names yet. */
+export function waitingFor(s: GameState): string[] {
+  return allPlayers(s).filter((p) => namesBy(s, p).length === 0)
+}
+
+/**
+ * Record a player's names, from this phone or scanned from theirs. Doing it again
+ * replaces that player's earlier names.
+ */
+export function setPlayerNames(s: GameState, player: string, names: string[]): GameState {
+  if (s.phase !== 'entry') throw new Error('Not collecting names right now')
+  if (!allPlayers(s).includes(player)) throw new Error(`${player} isn't in this game`)
+  const cleaned = cleanNames(names)
   if (cleaned.length !== s.settings.namesPerPlayer)
     throw new Error(`Enter exactly ${s.settings.namesPerPlayer} different names`)
   const n = clone(s)
-  n.slips = n.slips.filter((x) => x.author !== author)
+  n.slips = n.slips.filter((x) => x.author !== player)
   let id = n.slips.reduce((m, x) => Math.max(m, x.id), -1) + 1
-  for (const text of cleaned) n.slips.push({ id: id++, text, author })
-  n.entryIndex += 1
-  if (n.entryIndex >= order.length) return startGame(n, rng)
+  for (const text of cleaned) n.slips.push({ id: id++, text, author: player })
   return n
+}
+
+/** Once everyone has added names, start round 1. */
+export function startRounds(s: GameState, rng: Rng): GameState {
+  if (s.phase !== 'entry' || waitingFor(s).length) return s
+  return startGame(clone(s), rng)
 }
 
 function startGame(s: GameState, rng: Rng): GameState {
@@ -438,8 +462,8 @@ export function leaders(s: GameState): number[] {
 }
 
 /** Restart with the same teams and settings: new names, fresh scores. */
-export function rematch(s: GameState): GameState {
-  return startEntry(newGame(clone(s.teams), clone(s.settings)))
+export function rematch(s: GameState, gameId: string): GameState {
+  return startEntry(newGame(clone(s.teams), clone(s.settings)), gameId)
 }
 
 /** Bring a restored game to a safe state: a running turn comes back paused. */

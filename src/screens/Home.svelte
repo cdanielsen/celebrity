@@ -7,13 +7,13 @@
 <header class="hero">
   <div class="bowl" aria-hidden="true">🥣</div>
   <h1>Celebrity</h1>
-  <p class="muted">The party game of names, played on one phone you pass around.</p>
+  <p class="muted">The party game of names. Everyone adds names from their own phone, then you play on one.</p>
 </header>
 
 <section class="card how">
   <h2>How to play</h2>
   <ol>
-    <li>Split into teams. Everyone secretly adds a few names to the bowl: famous people, characters, anyone the room knows.</li>
+    <li>Split into teams. Everyone scans a code and secretly adds names to the bowl: famous people, characters, anyone the room knows.</li>
     <li>On your turn, get your team to guess as many names as you can before time runs out.</li>
     <li>When the bowl is empty, the same names go back in for the next round, with stricter rules:</li>
   </ol>

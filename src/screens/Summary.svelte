@@ -1,7 +1,7 @@
 <script lang="ts">
   import { game, teamColor } from '../lib/store.svelte'
   import * as G from '../lib/game'
-  import Scoreboard from './Scoreboard.svelte'
+  import Scoreboard from '../components/Scoreboard.svelte'
 
   const s = $derived(game.state)
   const turn = $derived(s.turn!)
