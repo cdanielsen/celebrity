@@ -52,11 +52,15 @@
 {#if !saved.player}
   <p class="eyebrow">Joining a game of Celebrity</p>
   <h1 class="title">Who are you?</h1>
-  {#each join.teams as team, t}
+  {#each join.teams as team, t (t)}
     <h2 style="color: {teamColor(t)}">{team.name}</h2>
     <div class="pick">
-      {#each team.players as player}
-        <button class="ghost" style="--team: {teamColor(t)}" onclick={() => (saved = { player, names: [], editing: true })}>
+      {#each team.players as player (player)}
+        <button
+          class="ghost"
+          style="--team: {teamColor(t)}"
+          onclick={() => (saved = { player, names: [], editing: true })}
+        >
           {player}
         </button>
       {/each}
@@ -83,8 +87,8 @@
   <p class="eyebrow">Joining a game of Celebrity</p>
   <h1 class="title">Show this to the host</h1>
   <p class="muted">
-    {saved.player}, your {join.namesPerPlayer} names are in this code. Hold it up to the host’s phone
-    when they scan.
+    {saved.player}, your {join.namesPerPlayer} names are in this code. Hold it up to the host’s phone when they
+    scan.
   </p>
   <Qr value={code} label="Your names code for the host to scan" />
   <div class="row">

@@ -74,7 +74,9 @@
       const spacing = parseFloat(ns.letterSpacing) || 0
       measure.font = `${ns.fontWeight} ${size}px ${ns.fontFamily}`
       const text = ns.textTransform === 'uppercase' ? node.textContent!.toUpperCase() : node.textContent!
-      const widest = Math.max(...text.split(/\s+/).map((w) => measure.measureText(w).width + spacing * w.length))
+      const widest = Math.max(
+        ...text.split(/\s+/).map((w) => measure.measureText(w).width + spacing * w.length),
+      )
       if (widest > room) node.style.fontSize = `${Math.max(24, Math.floor((size * room * 0.97) / widest))}px`
     }
     fit()
@@ -135,7 +137,9 @@
   </div>
   <div class="minor">
     <button disabled={paused || !G.canUndo(s)} onclick={undo}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      </svg>
       Undo
     </button>
     <button onclick={paused ? resume : pause}>

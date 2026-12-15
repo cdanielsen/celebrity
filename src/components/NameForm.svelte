@@ -46,9 +46,7 @@
 </script>
 
 <h1>{player}, add {target} names</h1>
-<p class="muted">
-  Famous people, fictional characters, or anyone everyone here will know. Keep it secret!
-</p>
+<p class="muted">Famous people, fictional characters, or anyone everyone here will know. Keep it secret!</p>
 
 <p class="count" aria-live="polite"><strong>{names.length}</strong> of {target}</p>
 

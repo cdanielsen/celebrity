@@ -45,17 +45,17 @@
   <section class="join card">
     <Qr value={url} label="Join code for this game" />
     <p class="center hint">
-      Scan with your phone’s camera, pick your name and add {s.settings.namesPerPlayer} names.
-      Then show your code to this phone.
+      Scan with your phone’s camera, pick your name and add {s.settings.namesPerPlayer} names. Then show your code
+      to this phone.
     </p>
     <button class="cyan scan" onclick={() => (scanning = true)}><ScanIcon /> Scan players’ codes</button>
   </section>
 
   <section class="players">
-    {#each s.teams as team, t}
+    {#each s.teams as team, t (t)}
       <h2 style="color: {teamColor(t)}">{team.name}</h2>
       <ul>
-        {#each team.players as player}
+        {#each team.players as player (player)}
           {@const done = G.namesBy(s, player).length > 0}
           <li class="pill-row" class:done>
             <span class="dot" style="background: {teamColor(t)}" aria-hidden="true"></span>
@@ -74,7 +74,9 @@
   <div class="spacer"></div>
   <div class="actions">
     <button disabled={waiting.length > 0} onclick={() => game.apply((st) => G.startRounds(st, Math.random))}>
-      {waiting.length ? `Waiting for ${waiting.length} ${waiting.length === 1 ? 'player' : 'players'}` : 'Start the game'}
+      {waiting.length
+        ? `Waiting for ${waiting.length} ${waiting.length === 1 ? 'player' : 'players'}`
+        : 'Start the game'}
     </button>
   </div>
 {/if}

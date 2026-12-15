@@ -60,9 +60,7 @@ export interface Turn {
   history: TurnAction[]
 }
 
-type TurnAction =
-  | { type: 'got'; slip: number }
-  | { type: 'skip'; slip: number; next: number | null }
+type TurnAction = { type: 'got'; slip: number } | { type: 'skip'; slip: number; next: number | null }
 
 export type Phase =
   | 'setup'
@@ -136,8 +134,7 @@ export function shuffle<T>(items: T[], rng: Rng): T[] {
   return a
 }
 
-export const normalize = (text: string) =>
-  text.trim().replace(/\s+/g, ' ').toLowerCase()
+export const normalize = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase()
 
 // ---------------------------------------------------------------- setup ----
 
@@ -371,8 +368,7 @@ export function undo(s: GameState): GameState {
     n.scores[n.round][t.team] -= 1
   } else {
     // A slip can be skipped more than once in a turn; keep it marked if so.
-    if (!t.history.some((h) => h.type === 'skip' && h.slip === last.slip))
-      remove(t.skipped, last.slip)
+    if (!t.history.some((h) => h.type === 'skip' && h.slip === last.slip)) remove(t.skipped, last.slip)
   }
   remove(n.bowl, last.slip)
   t.current = last.slip
@@ -430,8 +426,7 @@ export function toggleGot(s: GameState, slip: number): GameState {
 /** Slips that were guessed at some point this turn (for the summary list). */
 export function summarySlips(turn: Turn): number[] {
   const seen: number[] = []
-  for (const h of turn.history)
-    if (h.type === 'got' && !seen.includes(h.slip)) seen.push(h.slip)
+  for (const h of turn.history) if (h.type === 'got' && !seen.includes(h.slip)) seen.push(h.slip)
   return seen
 }
 

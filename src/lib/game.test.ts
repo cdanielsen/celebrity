@@ -62,10 +62,7 @@ describe('setup', () => {
       { name: 'Red', players: ['Ann'] },
       { name: 'Blue', players: ['ann', 'Cy'] },
     ])
-    expect(setupProblems(s)).toEqual([
-      'Red needs at least 2 players.',
-      'Player names must be unique.',
-    ])
+    expect(setupProblems(s)).toEqual(['Red needs at least 2 players.', 'Player names must be unique.'])
   })
 
   it('collects names from every player then starts round 1', () => {
@@ -96,7 +93,7 @@ describe('setup', () => {
     expect(startRounds(s, first).phase).toBe('roundIntro')
   })
 
-  it('replaces a player\'s names if they enter again', () => {
+  it("replaces a player's names if they enter again", () => {
     let s = setPlayerNames(entry(), 'Ann', ['A', 'B'])
     s = setPlayerNames(s, 'Ann', ['C', 'D'])
     expect(s.slips.map((x) => x.text)).toEqual(['C', 'D'])
@@ -109,7 +106,19 @@ describe('setup', () => {
   })
 
   it('allows real names but not emoji, symbols or very long names', () => {
-    for (const ok of ['Ann', 'Zoë', 'José', 'Mary-Kate', "O'Brien", 'O’Brien', 'Ana María', 'J.R.', 'Player 2', '李雷', 'Łukasz'])
+    for (const ok of [
+      'Ann',
+      'Zoë',
+      'José',
+      'Mary-Kate',
+      "O'Brien",
+      'O’Brien',
+      'Ana María',
+      'J.R.',
+      'Player 2',
+      '李雷',
+      'Łukasz',
+    ])
       expect(playerNameProblem(ok), ok).toBeNull()
     expect(playerNameProblem('A'.repeat(20))).toBeNull()
     expect(playerNameProblem('A'.repeat(21))).toMatch(/20 characters/)

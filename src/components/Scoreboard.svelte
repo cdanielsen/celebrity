@@ -7,7 +7,7 @@
 </script>
 
 <div class="board" style="grid-template-columns: repeat({game.state.teams.length}, minmax(0, 1fr))">
-  {#each game.state.teams as team, i}
+  {#each game.state.teams as team, i (i)}
     <div class="tile" class:hl={i === highlight} style="--team: {teamColor(i)}">
       <span class="name">{team.name}</span>
       <span class="score">{totals[i]}</span>

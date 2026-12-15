@@ -15,15 +15,15 @@
 
 <section class="how">
   <p class="eyebrow">Three rounds, same names</p>
-  {#each ROUNDS as round, i}
+  {#each ROUNDS as round, i (round.title)}
     <div class="pill-row">
       <span class="num" style="color: {numberColors[i]}">{i + 1}</span>
       <span><strong>{round.title}.</strong> <span class="muted">{round.rule}</span></span>
     </div>
   {/each}
   <p class="muted small">
-    On your turn, get your team to guess as many names as you can before time runs out. Most
-    names after three rounds wins.
+    On your turn, get your team to guess as many names as you can before time runs out. Most names after three
+    rounds wins.
   </p>
 </section>
 
