@@ -1,5 +1,7 @@
 [build]
-  command = "npm run build"
+  # Type check and unit tests gate every deploy, previews included, so broken
+  # code never reaches the site even if it skips CI.
+  command = "npm run check && npm test && npm run build"
   publish = "dist"
 
 [build.environment]
