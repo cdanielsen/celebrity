@@ -129,8 +129,9 @@ button.link {
   background: none;
   box-shadow: none;
   color: var(--cyan);
-  min-height: 0;
-  padding: 8px;
+  /* Small to look at, but a full 44px tall to tap. */
+  min-height: 44px;
+  padding: 0 8px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -213,4 +214,14 @@ select:focus {
 /* Keeps left-aligned header text clear of the fixed game-menu button. */
 .clear-menu {
   padding-right: 44px;
+}
+
+/* Read by screen readers, hidden on screen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

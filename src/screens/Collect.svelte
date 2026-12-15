@@ -121,6 +121,8 @@
     gap: 8px;
   }
   .players li {
+    /* Let long names shrink to an ellipsis instead of widening the page. */
+    min-width: 0;
     padding: 4px 6px 4px 18px;
   }
   .dot {
@@ -131,6 +133,13 @@
   }
   .who {
     flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .status,
+  .players li .link {
+    flex: none;
   }
   .status {
     font-size: 0.85rem;

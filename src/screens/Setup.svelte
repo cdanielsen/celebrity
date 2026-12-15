@@ -196,8 +196,8 @@
     padding-left: 14px;
   }
   .x {
-    min-height: 40px;
-    width: 40px;
+    min-height: 44px;
+    width: 44px;
     padding: 0;
     background: none;
     box-shadow: none;

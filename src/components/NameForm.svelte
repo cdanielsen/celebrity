@@ -45,7 +45,7 @@
   }
 </script>
 
-<h2>{player}, add {target} names</h2>
+<h1>{player}, add {target} names</h1>
 <p class="muted">
   Famous people, fictional characters, or anyone everyone here will know. Keep it secret!
 </p>
@@ -90,7 +90,7 @@
 </div>
 
 <style>
-  h2 {
+  h1 {
     margin: 0 0 6px;
     font-size: 2.6rem;
   }
@@ -139,8 +139,8 @@
     padding-left: 16px;
   }
   .x {
-    min-height: 40px;
-    width: 40px;
+    min-height: 44px;
+    width: 44px;
     padding: 0;
     background: none;
     box-shadow: none;

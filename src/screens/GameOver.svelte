@@ -25,7 +25,7 @@
 <table>
   <thead>
     <tr>
-      <th></th>
+      <th><span class="sr-only">Team</span></th>
       {#each G.ROUNDS as r}<th>{r.title}</th>{/each}
       <th>Total</th>
     </tr>
