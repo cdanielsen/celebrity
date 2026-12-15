@@ -2,6 +2,11 @@
 // exists (Chrome on Android) and falls back to jsQR everywhere else (iPhone included).
 
 type Detector = { detect(source: CanvasImageSource): Promise<{ rawValue: string }[]> }
+// Not in TypeScript's DOM types yet.
+type DetectorClass = {
+  new (options: { formats: string[] }): Detector
+  getSupportedFormats(): Promise<string[]>
+}
 
 export interface ScannerHandle {
   stop(): void
@@ -10,10 +15,10 @@ export interface ScannerHandle {
 export class CameraError extends Error {}
 
 async function nativeDetector(): Promise<Detector | null> {
-  const BD = (globalThis as { BarcodeDetector?: any }).BarcodeDetector
+  const BD = (globalThis as { BarcodeDetector?: DetectorClass }).BarcodeDetector
   if (!BD) return null
   try {
-    const formats: string[] = await BD.getSupportedFormats()
+    const formats = await BD.getSupportedFormats()
     return formats.includes('qr_code') ? new BD({ formats: ['qr_code'] }) : null
   } catch {
     return null
@@ -32,8 +37,7 @@ export async function startScanner(
   video: HTMLVideoElement,
   onCode: (text: string) => void,
 ): Promise<ScannerHandle> {
-  if (!navigator.mediaDevices?.getUserMedia)
-    throw new CameraError('This browser can’t use the camera here.')
+  if (!navigator.mediaDevices?.getUserMedia) throw new CameraError('This browser can’t use the camera here.')
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia({
@@ -73,7 +77,9 @@ export async function startScanner(
           const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight))
           canvas.width = Math.round(video.videoWidth * scale)
           canvas.height = Math.round(video.videoHeight * scale)
-          canvas.getContext('2d', { willReadFrequently: true })!.drawImage(video, 0, 0, canvas.width, canvas.height)
+          canvas
+            .getContext('2d', { willReadFrequently: true })!
+            .drawImage(video, 0, 0, canvas.width, canvas.height)
           text = await decodeWithJsQR(canvas)
         }
         if (text && !stopped) onCode(text)

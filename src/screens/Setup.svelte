@@ -41,7 +41,9 @@
 
   const formatMinutes = (secs: number) => {
     if (secs < 60) return `${secs} sec`
-    return secs % 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} min` : `${secs / 60} min`
+    return secs % 60
+      ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} min`
+      : `${secs / 60} min`
   }
 
   function removeTeam(i: number) {
@@ -71,7 +73,7 @@
 
     {#if team.players.length}
       <ul class="players">
-        {#each team.players as player, i}
+        {#each team.players as player, i (player)}
           <li>
             <span>{player}</span>
             <button class="x" aria-label="Remove {player}" onclick={() => removePlayer(t, i)}>×</button>
@@ -114,7 +116,7 @@
       value={s.settings.namesPerPlayer}
       onchange={(e) => edit((st) => (st.settings.namesPerPlayer = Number(e.currentTarget.value)))}
     >
-      {#each G.NAMES_PER_PLAYER as n}
+      {#each G.NAMES_PER_PLAYER as n (n)}
         <option value={n}>{n}</option>
       {/each}
     </select>
@@ -125,7 +127,7 @@
       value={s.settings.turnSeconds}
       onchange={(e) => edit((st) => (st.settings.turnSeconds = Number(e.currentTarget.value)))}
     >
-      {#each G.TURN_SECONDS as n}
+      {#each G.TURN_SECONDS as n (n)}
         <option value={n}>{formatMinutes(n)}</option>
       {/each}
     </select>
@@ -136,10 +138,15 @@
 <div class="actions">
   {#if problems.length}
     <ul class="problems">
-      {#each problems as p}<li>{p}</li>{/each}
+      {#each problems as p, i (i)}<li>{p}</li>{/each}
     </ul>
   {/if}
-  <button disabled={problems.length > 0} onclick={() => game.apply((st) => G.startEntry(st, G.newGameId(Math.random)))}>Start adding names</button>
+  <button
+    disabled={problems.length > 0}
+    onclick={() => game.apply((st) => G.startEntry(st, G.newGameId(Math.random)))}
+  >
+    Start adding names
+  </button>
 </div>
 
 <style>

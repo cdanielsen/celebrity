@@ -49,7 +49,11 @@ describe('names code', () => {
     const code = encodeEntry({ gameId: 'abc123', player: 'Zoë', names: five })
     expect(parseEntry(code.toLowerCase())).toEqual({ gameId: 'abc123', player: 'Zoë', names: five })
     const bytes = new TextEncoder().encode(JSON.stringify({ g: 'abc123', p: 'Ann', n: five }))
-    const v1 = 'CELEB1:' + btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_')
+    const v1 =
+      'CELEB1:' +
+      btoa(String.fromCharCode(...bytes))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
     expect(parseEntry(v1)).toEqual({ gameId: 'abc123', player: 'Ann', names: five })
     expect(parseEntry('CELEB2:not!base32')).toBeNull()
   })

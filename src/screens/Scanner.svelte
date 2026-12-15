@@ -81,7 +81,6 @@
   </header>
 
   <div class="viewport" class:hidden={!!cameraError}>
-    <!-- svelte-ignore a11y_media_has_caption -->
     <video bind:this={video} playsinline muted></video>
     <div class="frame" aria-hidden="true"></div>
     {#if starting}<p class="overlay-text">Starting camera…</p>{/if}
@@ -101,7 +100,12 @@
 
   {#if pasting}
     <form class="paste" onsubmit={submitPaste}>
-      <input bind:value={pasted} placeholder="Paste a code (starts with CELEB)" aria-label="Paste a code" autocomplete="off" />
+      <input
+        bind:value={pasted}
+        placeholder="Paste a code (starts with CELEB)"
+        aria-label="Paste a code"
+        autocomplete="off"
+      />
       <button type="submit" class="ghost" disabled={!pasted.trim()}>Add</button>
     </form>
   {:else}

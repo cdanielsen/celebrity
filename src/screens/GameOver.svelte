@@ -26,15 +26,15 @@
   <thead>
     <tr>
       <th><span class="sr-only">Team</span></th>
-      {#each G.ROUNDS as r}<th>{r.title}</th>{/each}
+      {#each G.ROUNDS as r (r.title)}<th>{r.title}</th>{/each}
       <th>Total</th>
     </tr>
   </thead>
   <tbody>
-    {#each ranked as team}
+    {#each ranked as team (team.i)}
       <tr style="--team: {teamColor(team.i)}">
         <th scope="row">{team.name}</th>
-        {#each s.scores as round}<td>{round[team.i]}</td>{/each}
+        {#each s.scores as round, r (r)}<td>{round[team.i]}</td>{/each}
         <td class="total">{totals[team.i]}</td>
       </tr>
     {/each}
@@ -43,7 +43,9 @@
 
 <div class="spacer"></div>
 <div class="actions">
-  <button onclick={() => game.apply((st) => G.rematch(st, G.newGameId(Math.random)))}>Rematch, same teams</button>
+  <button onclick={() => game.apply((st) => G.rematch(st, G.newGameId(Math.random)))}>
+    Rematch, same teams
+  </button>
   <button class="ghost" onclick={onnew}>New game</button>
 </div>
 

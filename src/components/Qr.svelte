@@ -4,9 +4,13 @@
   let { value, label }: { value: string; label: string } = $props()
   // Low error correction: it exists to survive smudges and damage, which a phone screen
   // doesn't have, and dropping it makes the code noticeably less dense and easier to scan.
-  const svg = $derived(renderSVG(value, { ecc: 'L', border: 2, whiteColor: '#fff6dc', blackColor: '#120c2c' }))
+  const svg = $derived(
+    renderSVG(value, { ecc: 'L', border: 2, whiteColor: '#fff6dc', blackColor: '#120c2c' }),
+  )
 </script>
 
+<!-- Safe: the SVG is generated locally by uqr from our own code text, never from raw input. -->
+<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 <div class="qr" role="img" aria-label={label}>{@html svg}</div>
 
 <style>

@@ -28,8 +28,13 @@ npm install
 npm run dev      # dev server
 npm test         # engine unit tests (Vitest)
 npm run check    # svelte-check + TypeScript
+npm run lint     # ESLint + Prettier check (npm run format fixes most issues)
 npm run build    # production build + service worker in dist/
 ```
+
+Every pull request and push to `main` runs lint, type check, tests and build in
+GitHub Actions (`.github/workflows/ci.yml`). Netlify also runs the type check and
+tests before each deploy, so a failing build never goes live.
 
 ## Structure
 
