@@ -118,7 +118,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    padding: calc(env(safe-area-inset-top) + 32px) 16px calc(env(safe-area-inset-bottom) + 16px);
     max-width: 520px;
     margin: 0 auto;
   }

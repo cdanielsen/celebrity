@@ -32,7 +32,7 @@
 
   function quit() {
     menuOpen = false
-    game.apply((s) => G.newGame(s.teams, s.settings))
+    game.apply((s) => G.newGame(undefined, s.settings))
     showHome = true
   }
 </script>
@@ -43,7 +43,13 @@
       <Guest {join} onleave={leaveGuest} />
     {/key}
   {:else if phase === 'setup' && showHome}
-    <Home onstart={() => (showHome = false)} />
+    <Home
+      onstart={() => {
+        // A fresh game starts from default teams; only the settings carry over.
+        game.apply((s) => G.newGame(undefined, s.settings))
+        showHome = false
+      }}
+    />
   {:else if phase === 'setup'}
     <Setup onback={() => (showHome = true)} />
   {:else}
@@ -87,7 +93,7 @@
 <style>
   .menu-btn {
     position: fixed;
-    top: calc(env(safe-area-inset-top) + 8px);
+    top: calc(env(safe-area-inset-top) + 16px);
     right: 8px;
     width: 44px;
     height: 44px;

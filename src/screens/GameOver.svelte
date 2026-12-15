@@ -9,7 +9,6 @@
   const totals = $derived(G.totals(s))
   const winners = $derived(G.leaders(s))
   const ranked = $derived(s.teams.map((t, i) => ({ ...t, i })).sort((a, b) => totals[b.i] - totals[a.i]))
-  let showNames = $state(false)
 </script>
 
 <div class="center head">
@@ -41,17 +40,6 @@
     {/each}
   </tbody>
 </table>
-
-<button class="link reveal" onclick={() => (showNames = !showNames)}>
-  {showNames ? 'Hide' : 'Show'} who wrote what
-</button>
-{#if showNames}
-  <ul class="names">
-    {#each s.slips as slip}
-      <li><strong>{slip.text}</strong> <span class="muted">({slip.author})</span></li>
-    {/each}
-  </ul>
-{/if}
 
 <div class="spacer"></div>
 <div class="actions">
@@ -112,15 +100,5 @@
     line-height: 1;
     border-radius: 0 999px 999px 0;
     padding-right: 14px;
-  }
-  .reveal {
-    margin: 12px auto 0;
-    display: block;
-  }
-  .names {
-    columns: 2;
-    padding-left: 1.1rem;
-    font-size: 0.95rem;
-    line-height: 1.6;
   }
 </style>

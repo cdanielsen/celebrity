@@ -40,8 +40,8 @@
   }
 
   const formatMinutes = (secs: number) => {
-    const m = Math.floor(secs / 60)
-    return secs % 60 ? `${m}½ min` : `${m} min`
+    if (secs < 60) return `${secs} sec`
+    return secs % 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} min` : `${secs / 60} min`
   }
 
   function removeTeam(i: number) {

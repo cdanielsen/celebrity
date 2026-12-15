@@ -24,7 +24,7 @@ export const MIN_PLAYERS_PER_TEAM = 2
 export const MIN_CARRY_MS = 5_000
 
 /** Turn lengths offered in setup: 1 to 3 minutes in 30-second steps. */
-export const TURN_SECONDS = [60, 90, 120, 150, 180] as const
+export const TURN_SECONDS = [30, 45, 60, 75, 90] as const
 
 /** Names each player adds to the bowl: 5 to 10. */
 export const NAMES_PER_PLAYER = [5, 6, 7, 8, 9, 10] as const
@@ -493,6 +493,14 @@ export function rematch(s: GameState, gameId: string): GameState {
 
 /** Bring a restored game to a safe state: a running turn comes back paused. */
 export function restore(s: GameState, now: number): GameState {
+  if (s.phase === 'setup' && !(TURN_SECONDS as readonly number[]).includes(s.settings.turnSeconds)) {
+    // Set up in an older version with longer turns: snap to the nearest allowed length.
+    // A game already under way keeps the length it started with.
+    const nearest = TURN_SECONDS.reduce((a, b) =>
+      Math.abs(b - s.settings.turnSeconds) < Math.abs(a - s.settings.turnSeconds) ? b : a,
+    )
+    s = { ...s, settings: { ...s.settings, turnSeconds: nearest } }
+  }
   if (s.phase === 'turn' && s.turn && s.turn.endsAt !== null) {
     const p = pause(s, now)
     return remainingMs(p.turn!, now) <= 0 ? timeUp(p) : p
