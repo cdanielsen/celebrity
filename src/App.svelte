@@ -31,6 +31,12 @@
     confirmQuit = false
   }
 
+  // Every change of screen starts at the top, not wherever the last one was scrolled.
+  $effect(() => {
+    void [phase, showHome, join?.gameId]
+    scrollTo(0, 0)
+  })
+
   $effect(() => {
     keepAwake(!join && phase !== 'setup' && phase !== 'gameOver')
   })

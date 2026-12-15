@@ -1,6 +1,7 @@
 <script lang="ts">
   import { game, teamColor } from '../lib/store.svelte'
   import * as G from '../lib/game'
+  import TopBar from '../components/TopBar.svelte'
 
   let { onback }: { onback: () => void } = $props()
 
@@ -51,10 +52,8 @@
   }
 </script>
 
-<header class="top">
-  <button class="link back" onclick={onback}>‹ Back</button>
-  <h1>Game setup</h1>
-</header>
+<TopBar label="New game" {onback} />
+<h1 class="title">Game setup</h1>
 
 {#each s.teams as team, t (t)}
   <section class="card team" style="--team: {teamColor(t)}">
@@ -150,16 +149,9 @@
 </div>
 
 <style>
-  .top {
-    text-align: center;
-  }
-  .back {
-    display: block;
-    margin-left: -8px;
-  }
-  .top h1 {
-    margin: 4px 0 0;
-    font-size: 2.6rem;
+  .title {
+    margin: 8px 0 0;
+    font-size: 2.8rem;
   }
   .team {
     margin-top: 16px;

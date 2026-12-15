@@ -18,6 +18,7 @@ import {
   setupProblems,
   skip,
   startEntry,
+  backToSetup,
   startTurn,
   setPlayerNames,
   startRounds,
@@ -33,16 +34,18 @@ import {
 /** Deterministic RNG: always picks index 0 (so draws take the bowl's first slip). */
 const first = () => 0
 
-function setup(namesPerPlayer = 2): GameState {
-  // Setup offers 5–10 names each; the engine accepts any count, so tests use two to stay small.
-  let s = newGame(
+// Setup offers 5–10 names each; the engine accepts any count, so tests use two to stay small.
+const fresh = (namesPerPlayer = 2) =>
+  newGame(
     [
       { name: 'Red', players: ['Ann', 'Bo'] },
       { name: 'Blue', players: ['Cy', 'Di'] },
     ],
     { namesPerPlayer, turnSeconds: 60 },
   )
-  s = startEntry(s, 'game1')
+
+function setup(namesPerPlayer = 2): GameState {
+  let s = startEntry(fresh(namesPerPlayer), 'game1')
   const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
   let k = 0
   for (const player of ['Ann', 'Bo', 'Cy', 'Di']) {
@@ -52,11 +55,30 @@ function setup(namesPerPlayer = 2): GameState {
   return startRounds(s, first)
 }
 
-const entry = () => startEntry(setup(), 'game2')
+const entry = () => startEntry(fresh(), 'game2')
 
 const text = (s: GameState, id: number | null) => s.slips.find((x) => x.id === id)?.text
 
 describe('setup', () => {
+  it('goes back to setup and keeps the game, its join code and names entered so far', () => {
+    let s = setPlayerNames(setPlayerNames(entry(), 'Ann', ['A', 'B']), 'Cy', ['C', 'D'])
+    s = backToSetup(s)
+    expect(s.phase).toBe('setup')
+    // Rename a team, swap Cy for Ed: Ann's names stay, Cy's go.
+    s.teams[0].name = 'Reds'
+    s.teams[1].players = ['Ed', 'Di']
+    s = startEntry(s, 'other')
+    expect(s.gameId).toBe('game2')
+    expect(s.slips.map((x) => x.author)).toEqual(['Ann', 'Ann'])
+    expect(waitingFor(s)).toEqual(['Bo', 'Ed', 'Di'])
+  })
+
+  it('drops names entered under a different names-per-player setting', () => {
+    const s = backToSetup(setPlayerNames(entry(), 'Ann', ['A', 'B']))
+    s.settings.namesPerPlayer = 3
+    expect(startEntry(s, 'other').slips).toEqual([])
+  })
+
   it('flags teams that are too small and duplicate players', () => {
     const s = newGame([
       { name: 'Red', players: ['Ann'] },
