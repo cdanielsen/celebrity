@@ -211,11 +211,6 @@ select:focus {
   text-align: center;
 }
 
-/* Keeps left-aligned header text clear of the fixed game-menu button. */
-.clear-menu {
-  padding-right: 44px;
-}
-
 /* Read by screen readers, hidden on screen. */
 .sr-only {
   position: absolute;

@@ -192,10 +192,21 @@ export function startEntry(s: GameState, gameId: string): GameState {
     name: t.name.trim() || `Team ${i + 1}`,
     players: t.players.map((p) => p.trim()),
   }))
-  n.gameId = gameId
+  // Coming back from setup keeps the same game, so join links and codes guests
+  // already made still work, and keeps names from players who are still in it
+  // (as long as the names-per-player setting didn't change).
+  n.gameId = s.gameId || gameId
   n.phase = 'entry'
-  n.slips = []
+  const players = allPlayers(n)
+  const kept = n.slips.filter((x) => players.includes(x.author))
+  n.slips = kept.filter((x) => kept.filter((y) => y.author === x.author).length === n.settings.namesPerPlayer)
   return n
+}
+
+/** Leave name entry to change teams or settings; names entered so far are kept. */
+export function backToSetup(s: GameState): GameState {
+  if (s.phase !== 'entry') return s
+  return { ...clone(s), phase: 'setup' }
 }
 
 /** Trim, collapse spaces and drop one player's repeated names. */

@@ -6,6 +6,8 @@
   import NameForm from '../components/NameForm.svelte'
   import Scanner from './Scanner.svelte'
   import ScanIcon from '../components/ScanIcon.svelte'
+  import TopBar from '../components/TopBar.svelte'
+  import { tick } from 'svelte'
 
   const s = $derived(game.state)
   const waiting = $derived(G.waitingFor(s))
@@ -16,15 +18,35 @@
   /** Player entering names on this phone: first a hand-off screen, then the form. */
   let local = $state<{ player: string; revealed: boolean } | null>(null)
 
+  // Entering names on this phone starts each step at the top; coming back to the
+  // list returns to the same spot, so the next "Add here" is still in view.
+  let listScroll = 0
+  async function openLocal(player: string) {
+    listScroll = scrollY
+    local = { player, revealed: false }
+    await tick()
+    scrollTo(0, 0)
+  }
+  async function reveal() {
+    local!.revealed = true
+    await tick()
+    scrollTo(0, 0)
+  }
+  async function closeLocal() {
+    local = null
+    await tick()
+    scrollTo(0, listScroll)
+  }
+
   function saveLocal(names: string[]) {
     const player = local!.player
     game.apply((st) => G.setPlayerNames(st, player, names))
-    local = null
+    closeLocal()
   }
 </script>
 
 {#if local && !local.revealed}
-  <p class="eyebrow clear-menu">Adding names on this phone</p>
+  <TopBar label="Adding names on this phone" />
   <div class="spacer"></div>
   <div class="center">
     <p class="muted">Pass the phone to</p>
@@ -32,14 +54,17 @@
   </div>
   <div class="spacer"></div>
   <div class="actions">
-    <button onclick={() => (local!.revealed = true)}>I'm {local.player}</button>
-    <button class="ghost" onclick={() => (local = null)}>Cancel</button>
+    <button onclick={reveal}>I'm {local.player}</button>
+    <button class="ghost" onclick={closeLocal}>Cancel</button>
   </div>
 {:else if local}
   <NameForm player={local.player} target={s.settings.namesPerPlayer} onsubmit={saveLocal} />
-  <button class="link cancel" onclick={() => (local = null)}>Cancel</button>
+  <button class="link cancel" onclick={closeLocal}>Cancel</button>
 {:else}
-  <p class="eyebrow clear-menu">Filling the bowl · {total - waiting.length} of {total} ready</p>
+  <TopBar
+    label="Filling the bowl · {total - waiting.length} of {total} ready"
+    onback={() => game.apply(G.backToSetup)}
+  />
   <h1 class="title">Everyone, add your names</h1>
 
   <section class="join card">
@@ -61,7 +86,7 @@
             <span class="dot" style="background: {teamColor(t)}" aria-hidden="true"></span>
             <span class="who">{player}</span>
             <span class="status">{done ? 'Ready' : 'Waiting'}</span>
-            <button class="link" onclick={() => (local = { player, revealed: false })}>
+            <button class="link" onclick={() => openLocal(player)}>
               {done ? 'Redo here' : 'Add here'}
             </button>
           </li>

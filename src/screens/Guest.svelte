@@ -33,6 +33,11 @@
     }
   })
 
+  $effect(() => {
+    void [saved.player, saved.editing]
+    scrollTo(0, 0)
+  })
+
   const code = $derived(
     saved.player ? encodeEntry({ gameId: join.gameId, player: saved.player, names: saved.names }) : '',
   )

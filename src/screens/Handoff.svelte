@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TopBar from '../components/TopBar.svelte'
   import { game, teamColor } from '../lib/store.svelte'
   import * as G from '../lib/game'
   import { unlockAudio } from '../lib/device'
@@ -14,7 +15,7 @@
   }
 </script>
 
-<p class="eyebrow clear-menu">Round {s.round + 1} · {G.ROUNDS[s.round].title} · {s.bowl.length} left</p>
+<TopBar label="Round {s.round + 1} · {G.ROUNDS[s.round].title} · {s.bowl.length} left" />
 <div class="spacer"></div>
 <div class="center" style="--team: {teamColor(s.turnTeam)}">
   <p class="team">{team.name}</p>
