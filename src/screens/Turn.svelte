@@ -134,8 +134,19 @@
     <button class="cyan got" disabled={paused} onclick={got}>Got it!</button>
   </div>
   <div class="minor">
-    <button class="ghost" disabled={paused || !G.canUndo(s)} onclick={undo}>Undo</button>
-    <button class="ghost" onclick={paused ? resume : pause}>{paused ? 'Resume' : 'Pause'}</button>
+    <button disabled={paused || !G.canUndo(s)} onclick={undo}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+      Undo
+    </button>
+    <button onclick={paused ? resume : pause}>
+      {#if paused}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" class="fill" /></svg>
+        Resume
+      {:else}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+        Pause
+      {/if}
+    </button>
   </div>
 </div>
 
@@ -288,15 +299,44 @@
   .buttons .got {
     font-size: 2.3rem;
   }
+  /* Secondary controls: quiet icon + label, but still a full 44px to tap. */
   .minor {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
   }
   .minor button {
-    min-height: 52px;
-    font-size: 1.4rem;
+    min-height: 48px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    box-shadow: none;
+    color: var(--muted);
+    font-family: var(--body);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .minor button:disabled {
+    background: none;
+    opacity: 0.4;
+  }
+  .minor svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .minor .fill {
+    fill: currentColor;
+    stroke: none;
   }
   @media (max-height: 640px) {
     .slip {
