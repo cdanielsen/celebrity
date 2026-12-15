@@ -140,7 +140,7 @@ describe('setup', () => {
   it('offers 2–3 teams, 5–10 names each and 1–3 minute turns', () => {
     expect(MAX_TEAMS).toBe(3)
     expect([NAMES_PER_PLAYER[0], NAMES_PER_PLAYER.at(-1)]).toEqual([5, 10])
-    expect([TURN_SECONDS[0], TURN_SECONDS.at(-1)]).toEqual([60, 180])
+    expect([TURN_SECONDS[0], TURN_SECONDS.at(-1)]).toEqual([30, 90])
     expect(newGame().settings).toEqual({ namesPerPlayer: 5, turnSeconds: 60 })
   })
 })
@@ -315,6 +315,11 @@ describe('persistence helpers', () => {
     const r = restore(s, 15_000)
     expect(r.turn!.endsAt).toBeNull()
     expect(r.turn!.remainingMs).toBe(45_000)
+  })
+
+  it('snaps an old turn length during setup to the allowed range', () => {
+    const old = newGame(undefined, { namesPerPlayer: 5, turnSeconds: 180 })
+    expect(restore(old, 0).settings.turnSeconds).toBe(90)
   })
 
   it('restores an expired turn as time up', () => {

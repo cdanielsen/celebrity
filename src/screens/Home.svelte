@@ -42,7 +42,8 @@
     margin-top: 18px;
   }
   h1 {
-    font-size: 6rem;
+    /* Shrinks on narrow phones and with enlarged text so it never overflows. */
+    font-size: min(6rem, 26vw);
     line-height: 0.85;
     color: var(--gold);
     text-shadow: 0 0 30px rgb(255 207 63 / 0.4);

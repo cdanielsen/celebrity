@@ -40,8 +40,8 @@
   }
 
   const formatMinutes = (secs: number) => {
-    const m = Math.floor(secs / 60)
-    return secs % 60 ? `${m}½ min` : `${m} min`
+    if (secs < 60) return `${secs} sec`
+    return secs % 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} min` : `${secs / 60} min`
   }
 
   function removeTeam(i: number) {
@@ -50,7 +50,7 @@
 </script>
 
 <header class="top">
-  <button class="link" onclick={onback}>‹ Back</button>
+  <button class="link back" onclick={onback}>‹ Back</button>
   <h1>Game setup</h1>
 </header>
 
@@ -144,13 +144,14 @@
 
 <style>
   .top {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    text-align: center;
+  }
+  .back {
+    display: block;
     margin-left: -8px;
   }
   .top h1 {
-    margin: 0;
+    margin: 4px 0 0;
     font-size: 2.6rem;
   }
   .team {
@@ -169,7 +170,11 @@
     color: var(--team);
     background: transparent;
     border-color: transparent;
-    padding: 4px 4px 0;
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    /* Same inset as the "Add a player" field, so the caret sits inside the pill. */
+    padding: 6px 18px 2px;
   }
   .team-name:focus {
     border-color: var(--line);
@@ -191,8 +196,8 @@
     padding-left: 14px;
   }
   .x {
-    min-height: 40px;
-    width: 40px;
+    min-height: 44px;
+    width: 44px;
     padding: 0;
     background: none;
     box-shadow: none;

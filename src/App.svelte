@@ -25,14 +25,19 @@
   // Home is a UI-only screen shown before setup; a game in progress skips it.
   let showHome = $state(game.state.phase === 'setup')
   let menuOpen = $state(false)
+  let confirmQuit = $state(false)
+  function closeMenu() {
+    menuOpen = false
+    confirmQuit = false
+  }
 
   $effect(() => {
     keepAwake(!join && phase !== 'setup' && phase !== 'gameOver')
   })
 
   function quit() {
-    menuOpen = false
-    game.apply((s) => G.newGame(s.teams, s.settings))
+    closeMenu()
+    game.apply((s) => G.newGame(undefined, s.settings))
     showHome = true
   }
 </script>
@@ -43,7 +48,13 @@
       <Guest {join} onleave={leaveGuest} />
     {/key}
   {:else if phase === 'setup' && showHome}
-    <Home onstart={() => (showHome = false)} />
+    <Home
+      onstart={() => {
+        // A fresh game starts from default teams; only the settings carry over.
+        game.apply((s) => G.newGame(undefined, s.settings))
+        showHome = false
+      }}
+    />
   {:else if phase === 'setup'}
     <Setup onback={() => (showHome = true)} />
   {:else}
@@ -66,7 +77,7 @@
   {/if}
 
   {#if menuOpen}
-    <div class="overlay" role="presentation" onclick={() => (menuOpen = false)}>
+    <div class="overlay" role="presentation" onclick={closeMenu}>
       <div
         class="sheet"
         role="dialog"
@@ -74,11 +85,18 @@
         aria-label="Game menu"
         tabindex="-1"
         onclick={(e) => e.stopPropagation()}
-        onkeydown={(e) => e.key === 'Escape' && (menuOpen = false)}
+        onkeydown={(e) => e.key === 'Escape' && closeMenu()}
       >
-        <h2>Game menu</h2>
-        <button class="danger" onclick={quit}>Quit this game</button>
-        <button class="ghost" onclick={() => (menuOpen = false)}>Keep playing</button>
+        {#if confirmQuit}
+          <h2>Quit this game?</h2>
+          <p class="muted">The scores and names will be lost.</p>
+          <button onclick={closeMenu}>Keep playing</button>
+          <button class="ghost quit" onclick={quit}>Yes, quit</button>
+        {:else}
+          <h2>Game menu</h2>
+          <button onclick={closeMenu}>Keep playing</button>
+          <button class="ghost quit" onclick={() => (confirmQuit = true)}>Quit this game</button>
+        {/if}
       </div>
     </div>
   {/if}
@@ -87,7 +105,7 @@
 <style>
   .menu-btn {
     position: fixed;
-    top: calc(env(safe-area-inset-top) + 8px);
+    top: calc(env(safe-area-inset-top) + 16px);
     right: 8px;
     width: 44px;
     height: 44px;
@@ -122,5 +140,12 @@
   .sheet h2 {
     margin: 0 0 4px;
     font-size: 2.2rem;
+  }
+  .sheet p {
+    margin: -8px 0 4px;
+  }
+  .quit {
+    color: var(--pink);
+    border-color: color-mix(in srgb, var(--pink) 55%, transparent);
   }
 </style>
