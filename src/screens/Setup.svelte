@@ -50,7 +50,7 @@
 </script>
 
 <header class="top">
-  <button class="link" onclick={onback}>‹ Back</button>
+  <button class="link back" onclick={onback}>‹ Back</button>
   <h1>Game setup</h1>
 </header>
 
@@ -144,13 +144,14 @@
 
 <style>
   .top {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    text-align: center;
+  }
+  .back {
+    display: block;
     margin-left: -8px;
   }
   .top h1 {
-    margin: 0;
+    margin: 4px 0 0;
     font-size: 2.6rem;
   }
   .team {
@@ -169,7 +170,11 @@
     color: var(--team);
     background: transparent;
     border-color: transparent;
-    padding: 4px 4px 0;
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    /* Same inset as the "Add a player" field, so the caret sits inside the pill. */
+    padding: 6px 18px 2px;
   }
   .team-name:focus {
     border-color: var(--line);
