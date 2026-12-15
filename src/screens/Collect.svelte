@@ -65,7 +65,7 @@
     label="Filling the bowl · {total - waiting.length} of {total} ready"
     onback={() => game.apply(G.backToSetup)}
   />
-  <h1 class="title">Everyone, add your names</h1>
+  <h1 class="title">Add your names</h1>
 
   <section class="join card">
     <Qr value={url} label="Join code for this game" />
