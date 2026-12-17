@@ -1,37 +1,73 @@
 /* Prime Time: a Saturday-night game show. Marquee gold and neon on a midnight
    stage, tall condensed caps for anything shouted, pills and glows. */
 :root {
-  --midnight: #120c2c;
-  --stage: #1d1640;
-  --stage-2: #2a2158;
-  --line: #4a3f86;
-  --gold: #ffcf3f;
-  --pink: #ff4f8b;
-  --cyan: #3fe0e8;
-  --bulb: #fff6dc;
+  /* Every colour has a light ("Matinee": the same show in daylight) and a dark
+     (Prime Time) value. light-dark() picks by color-scheme: the system's, or the
+     one pinned by <html data-theme> (src/lib/theme.ts). */
+  color-scheme: light dark;
 
-  --bg: var(--midnight);
-  --surface: var(--stage);
-  --surface-2: var(--stage-2);
-  --text: #f5f0ff;
-  --muted: #b4a9d6;
-  --accent: var(--gold);
-  --accent-ink: var(--midnight);
+  --bg: light-dark(#fbf4e4, #120c2c);
+  --surface: light-dark(#fffdf7, #1d1640);
+  --surface-2: light-dark(#f1e6cc, #2a2158);
+  --line: light-dark(#d8c79f, #4a3f86);
+  --text: light-dark(#1a1238, #f5f0ff);
+  --muted: light-dark(#5a5079, #b4a9d6);
+  --hint: light-dark(#4a4168, #cfc6ec);
+
+  /* Bright fills look the same in both themes; dark ink goes on them. */
+  --gold-fill: #ffcf3f;
+  --pink-fill: #ff4f8b;
+  --cyan-fill: #3fe0e8;
+  --ink: light-dark(#1a1238, #120c2c);
+  /* Gold, pink and cyan as text or lines: darker on cream so they stay readable. */
+  --gold: light-dark(#8f5400, #ffcf3f);
+  --pink: light-dark(#c2185b, #ff4f8b);
+  --cyan: light-dark(#06707a, #3fe0e8);
+  --bulbs: light-dark(#e0a800, #ffcf3f);
+
+  /* The name card and name chips: white on cream, cream on midnight. */
+  --card: light-dark(#ffffff, #fff6dc);
+  --card-ink: light-dark(#1a1238, #120c2c);
+  --card-muted: light-dark(#5a5079, #5b5180);
+  --card-ring: light-dark(#eadcb8, transparent);
+
+  --team-1: var(--pink);
+  --team-2: var(--cyan);
+  --team-3: var(--gold);
+
+  --accent: var(--gold-fill);
+  --accent-ink: var(--ink);
   --good: var(--cyan);
   --bad: var(--pink);
+  /* Cards sit on cream by a hairline in daylight; at night the contrast does it. */
+  --edge: light-dark(#d8c79f, transparent);
+  --overlay: light-dark(rgb(26 18 56 / 0.45), rgb(0 0 0 / 0.6));
   --radius: 28px;
 
   --display: 'Bebas Neue', 'Arial Narrow', sans-serif;
   --body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --glow-gold: 0 0 28px rgb(255 207 63 / 0.45);
-  --glow-cyan: 0 0 28px rgb(63 224 232 / 0.45);
+  /* Neon glows at night; soft shadows by day. */
+  --glow-gold-c: light-dark(rgb(143 84 0 / 0.22), rgb(255 207 63 / 0.45));
+  --glow-cyan-c: light-dark(rgb(6 112 122 / 0.22), rgb(63 224 232 / 0.45));
+  --glow-gold: 0 0 28px var(--glow-gold-c);
+  --glow-cyan: 0 0 28px var(--glow-cyan-c);
+  /* Big gold titles: a glow at night, a hard gold drop shadow on dark letters by day. */
+  --title: light-dark(#1a1238, #ffcf3f);
+  --title-shadow:
+    4px 4px 0 light-dark(#ffcf3f, transparent), 0 0 30px light-dark(transparent, rgb(255 207 63 / 0.4));
 
-  color-scheme: dark;
   font-family: var(--body);
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -95,7 +131,7 @@ button:active:not(:disabled) {
 
 /* Disabled buttons go quiet rather than dimming their colour (dim gold reads as brown). */
 button:disabled:not(.link) {
-  background: var(--stage-2);
+  background: var(--surface-2);
   color: var(--muted);
   border-color: transparent;
   box-shadow: none;
@@ -110,14 +146,14 @@ button.ghost {
 }
 
 button.cyan {
-  background: var(--cyan);
-  color: var(--midnight);
+  background: var(--cyan-fill);
+  color: var(--ink);
   box-shadow: var(--glow-cyan);
 }
 
 button.danger {
-  background: var(--pink);
-  color: var(--midnight);
+  background: var(--pink-fill);
+  color: var(--ink);
   box-shadow: none;
 }
 
@@ -167,6 +203,7 @@ select:focus {
 
 .card {
   background: var(--surface);
+  box-shadow: 0 0 0 1px var(--edge);
   border-radius: var(--radius);
   padding: 20px;
 }
@@ -177,6 +214,7 @@ select:focus {
   align-items: center;
   gap: 12px;
   background: var(--surface);
+  box-shadow: 0 0 0 1px var(--edge);
   border-radius: 999px;
   padding: 10px 18px;
   font-weight: 600;

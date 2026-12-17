@@ -158,7 +158,7 @@
   .frame {
     position: absolute;
     inset: 14%;
-    border: 5px dotted var(--gold);
+    border: 5px dotted var(--gold-fill);
     border-radius: 22px;
     box-shadow: 0 0 0 999px rgb(0 0 0 / 0.35);
   }
@@ -182,12 +182,12 @@
     border-radius: 999px;
   }
   .msg.ok {
-    background: rgb(63 224 232 / 0.15);
+    background: color-mix(in srgb, var(--cyan-fill) 15%, transparent);
     color: var(--good);
   }
   .msg.bad {
     border-radius: 20px;
-    background: rgb(255 79 139 / 0.15);
+    background: color-mix(in srgb, var(--pink-fill) 15%, transparent);
     color: var(--bad);
   }
   .error {

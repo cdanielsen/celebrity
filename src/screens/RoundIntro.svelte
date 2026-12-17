@@ -43,8 +43,8 @@
   }
   h1 {
     font-size: 5.2rem;
-    color: var(--gold);
-    text-shadow: 0 0 30px rgb(255 207 63 / 0.4);
+    color: var(--title);
+    text-shadow: var(--title-shadow);
     margin: 6px 0 12px;
   }
   .rule {

@@ -60,13 +60,13 @@
   h1 {
     font-size: 4.6rem;
     margin: 8px 0;
-    color: var(--gold);
-    text-shadow: 0 0 30px rgb(255 207 63 / 0.4);
+    color: var(--title);
+    text-shadow: var(--title-shadow);
     word-break: break-word;
   }
   h1.winner {
     color: var(--team);
-    text-shadow: 0 0 30px color-mix(in srgb, var(--team) 45%, transparent);
+    text-shadow: 0 0 30px light-dark(transparent, color-mix(in srgb, var(--team) 45%, transparent));
   }
   table {
     width: 100%;

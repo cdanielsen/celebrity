@@ -195,10 +195,10 @@
     stroke-width: 8;
   }
   .track {
-    stroke: var(--stage-2);
+    stroke: var(--surface-2);
   }
   .arc {
-    stroke: var(--gold);
+    stroke: var(--bulbs);
     stroke-linecap: round;
   }
   .secs {
@@ -234,16 +234,17 @@
     width: 100%;
     min-height: 250px;
     border-radius: var(--radius);
-    border: 6px dotted var(--gold);
+    border: 6px dotted var(--bulbs);
     padding: 10px;
-    box-shadow: 0 0 40px rgb(255 207 63 / 0.25);
+    box-shadow: 0 0 40px light-dark(rgb(143 84 0 / 0.18), rgb(255 207 63 / 0.25));
     display: flex;
   }
   .card {
     flex: 1;
     border-radius: 18px;
-    background: var(--bulb);
-    color: var(--midnight);
+    background: var(--card);
+    color: var(--card-ink);
+    box-shadow: 0 0 0 1px var(--card-ring);
     display: grid;
     place-items: center;
     text-align: center;
