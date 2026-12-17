@@ -125,7 +125,7 @@
   }
   .hint {
     margin: 0;
-    color: #cfc6ec;
+    color: var(--hint);
     font-size: 0.95rem;
   }
   .scan {

@@ -1,6 +1,6 @@
 <script lang="ts">
   import TopBar from '../components/TopBar.svelte'
-  import { game, teamColor } from '../lib/store.svelte'
+  import { game, teamColor, teamFill } from '../lib/store.svelte'
   import * as G from '../lib/game'
   import { unlockAudio } from '../lib/device'
 
@@ -28,7 +28,7 @@
 </div>
 <div class="spacer"></div>
 <div class="actions">
-  <button class="go" style="--team: {teamColor(s.turnTeam)}" onclick={start}>Start turn</button>
+  <button class="go" style="--fill: {teamFill(s.turnTeam)}" onclick={start}>Start turn</button>
 </div>
 
 <style>
@@ -57,9 +57,13 @@
     vertical-align: -0.12em;
   }
   .go {
-    background: var(--team);
-    color: var(--midnight);
-    box-shadow: 0 0 30px color-mix(in srgb, var(--team) 50%, transparent);
+    background: var(--fill);
+    color: var(--ink);
+    box-shadow: 0 0 30px
+      light-dark(
+        color-mix(in srgb, var(--fill) 30%, transparent),
+        color-mix(in srgb, var(--fill) 50%, transparent)
+      );
     min-height: 72px;
     font-size: 2rem;
   }

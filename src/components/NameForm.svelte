@@ -130,8 +130,9 @@
   .names li {
     display: flex;
     align-items: center;
-    background: var(--bulb);
-    color: var(--midnight);
+    background: var(--card);
+    color: var(--card-ink);
+    box-shadow: 0 0 0 1px var(--card-ring);
     font-weight: 700;
     border-radius: 999px;
     padding-left: 16px;
@@ -142,7 +143,7 @@
     padding: 0;
     background: none;
     box-shadow: none;
-    color: #5b5180;
+    color: var(--card-muted);
     font-family: var(--body);
     font-size: 1.3rem;
   }

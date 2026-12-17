@@ -36,5 +36,9 @@ class GameStore {
 
 export const game = new GameStore()
 
-export const TEAM_COLORS = ['#ff4f8b', '#3fe0e8', '#ffcf3f']
+// CSS colours, so each follows the theme (see the tokens in app.css).
+export const TEAM_COLORS = ['var(--team-1)', 'var(--team-2)', 'var(--team-3)']
 export const teamColor = (i: number) => TEAM_COLORS[i % TEAM_COLORS.length]
+/** The team's bright colour, for buttons filled with it. */
+const TEAM_FILLS = ['var(--pink-fill)', 'var(--cyan-fill)', 'var(--gold-fill)']
+export const teamFill = (i: number) => TEAM_FILLS[i % TEAM_FILLS.length]

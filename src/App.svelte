@@ -12,6 +12,7 @@
   import Turn from './screens/Turn.svelte'
   import Summary from './screens/Summary.svelte'
   import GameOver from './screens/GameOver.svelte'
+  import ThemeSwitch from './components/ThemeSwitch.svelte'
 
   // A guest phone that opened the host's join link sees only the guest screens.
   let join = $state(parseJoin(location.hash))
@@ -25,6 +26,8 @@
   // Home is a UI-only screen shown before setup; a game in progress skips it.
   let showHome = $state(game.state.phase === 'setup')
   let menuOpen = $state(false)
+  // The menu opens from Home too, where there's no game to keep playing or quit.
+  const inGame = $derived(phase !== 'setup')
   let confirmQuit = $state(false)
   function closeMenu() {
     menuOpen = false
@@ -54,6 +57,7 @@
       <Guest {join} onleave={leaveGuest} />
     {/key}
   {:else if phase === 'setup' && showHome}
+    <button class="menu-btn" aria-label="Menu" onclick={() => (menuOpen = true)}>⋯</button>
     <Home
       onstart={() => {
         // A fresh game starts from default teams; only the settings carry over.
@@ -88,7 +92,7 @@
         class="sheet"
         role="dialog"
         aria-modal="true"
-        aria-label="Game menu"
+        aria-label={inGame ? 'Game menu' : 'Menu'}
         tabindex="-1"
         onclick={(e) => e.stopPropagation()}
         onkeydown={(e) => e.key === 'Escape' && closeMenu()}
@@ -99,9 +103,17 @@
           <button onclick={closeMenu}>Keep playing</button>
           <button class="ghost quit" onclick={quit}>Yes, quit</button>
         {:else}
-          <h2>Game menu</h2>
-          <button onclick={closeMenu}>Keep playing</button>
-          <button class="ghost quit" onclick={() => (confirmQuit = true)}>Quit this game</button>
+          <h2>{inGame ? 'Game menu' : 'Menu'}</h2>
+          <div class="theme-row">
+            <span aria-hidden="true">Theme</span>
+            <ThemeSwitch />
+          </div>
+          {#if inGame}
+            <button onclick={closeMenu}>Keep playing</button>
+            <button class="ghost quit" onclick={() => (confirmQuit = true)}>Quit this game</button>
+          {:else}
+            <button class="ghost" onclick={closeMenu}>Done</button>
+          {/if}
         {/if}
       </div>
     </div>
@@ -128,7 +140,7 @@
   .overlay {
     position: fixed;
     inset: 0;
-    background: rgb(0 0 0 / 0.6);
+    background: var(--overlay);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -149,6 +161,20 @@
   }
   .sheet p {
     margin: -8px 0 4px;
+  }
+  .theme-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .theme-row span {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .theme-row :global(.switch) {
+    flex: 1;
   }
   .quit {
     color: var(--pink);

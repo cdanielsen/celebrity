@@ -54,7 +54,7 @@
     font-size: 4.4rem;
     margin: 8px 0 6px;
     color: var(--pink);
-    text-shadow: 0 0 26px rgb(255 79 139 / 0.45);
+    text-shadow: 0 0 26px light-dark(transparent, rgb(255 79 139 / 0.45));
   }
   .count {
     margin: 0 0 12px;
